@@ -1,5 +1,8 @@
 // API client — all requests go through here
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
+// Packaged/production pages are served by the API, whose desktop port can vary.
+// Only the Vite development server needs a separate backend origin.
+const API_BASE = import.meta.env.VITE_API_URL
+  || (import.meta.env.DEV ? 'http://localhost:8000/api/v1' : '/api/v1');
 
 function getToken(): string | null {
   return localStorage.getItem('dl_token');

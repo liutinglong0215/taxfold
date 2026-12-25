@@ -14,4 +14,5 @@ const result = spawnSync('npm', ['run', 'build'], {
   env: { ...process.env, VITE_API_URL: '/api/v1', VITE_APP_VERSION: version },
 });
 
-process.exit(result.status || 0);
+if (result.error) console.error(result.error);
+process.exit(result.status ?? 1);
