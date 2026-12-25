@@ -18,11 +18,14 @@ import { VouchersPage } from '../features/accounting/VouchersPage';
 import { LedgerPage } from '../features/accounting/LedgerPage';
 import { ReportsPage } from '../features/accounting/ReportsPage';
 import { TaxPage } from '../features/accounting/TaxPage';
+import { AssetsPage } from '../features/accounting/AssetsPage';
+import { InvoicesPage } from '../features/accounting/InvoicesPage';
+import { DataPage } from '../features/accounting/DataPage';
 import { AboutPage, WhatsNewDialog } from '../features/about/AboutPage';
 import { releases, currentVersion } from './releaseNotes';
 import {
   LayoutDashboard, Database, GitMerge, AlertCircle,
-  LogOut, Moon, Sun, BookOpen, Scale, FileText, Calculator, Info,
+  LogOut, Moon, Sun, BookOpen, Scale, FileText, Calculator, Info, Landmark, Receipt, Archive,
 } from 'lucide-react';
 
 const qc = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30_000 } } });
@@ -87,6 +90,9 @@ function Nav() {
           <NavLink to="/ledger" className={navCls}><Scale size={16} />{t('nav.ledger')}</NavLink>
           <NavLink to="/reports" className={navCls}><FileText size={16} />{t('nav.reports')}</NavLink>
           <NavLink to="/tax" className={navCls}><Calculator size={16} />{t('nav.tax')}</NavLink>
+          <NavLink to="/assets" className={navCls}><Landmark size={16} />{t('nav.assets')}</NavLink>
+          <NavLink to="/invoices" className={navCls}><Receipt size={16} />{t('nav.invoices')}</NavLink>
+          <NavLink to="/data" className={navCls}><Archive size={16} />{t('nav.data')}</NavLink>
         </nav>
         <div className="p-3 border-t border-gray-200 dark:border-gray-800 space-y-1">
           {trialStatus && (
@@ -120,6 +126,9 @@ function Nav() {
           <Route path="/ledger" element={<LedgerPage />} />
           <Route path="/reports" element={<ReportsPage />} />
           <Route path="/tax" element={<TaxPage />} />
+          <Route path="/assets" element={<AssetsPage />} />
+          <Route path="/invoices" element={<InvoicesPage />} />
+          <Route path="/data" element={<DataPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>

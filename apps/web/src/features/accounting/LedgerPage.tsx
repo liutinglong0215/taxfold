@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
+import { Modal, BTN, errorMessage } from './shared';
 import { useAuth } from '../../app/AuthContext';
 import { useI18n, type TKey } from '../../i18n';
 import { accounting } from '../../lib/api';
-import { Card, INPUT, BTN_PRIMARY, TH, TD, num, today, monthStart } from './shared';
+import { Card, INPUT, BTN_PRIMARY, TH, TD, num, money, today, monthStart } from './shared';
 
 const CATEGORIES = ['asset', 'liability', 'equity', 'income', 'expense'];
 const catKey = (c: string) => `cat.${c}` as TKey;
@@ -18,8 +19,10 @@ export function LedgerPage() {
   const [detailId, setDetailId] = useState<string | null>(null);
   const [newAccount, setNewAccount] = useState({ code: '', name: '', category: 'expense' });
   const [error, setError] = useState('');
+  const [byAux, setByAux] = useState(false);
+  const [showOpening, setShowOpening] = useState(false);
 
-  const { data: ledger } = useQuery({ queryKey: ['ledger', wsId, range], queryFn: () => accounting.ledger(wsId, range) });
+  const { data: ledger } = useQuery({ queryKey: ['ledger', wsId, range, byAux], queryFn: () => accounting.ledger(wsId, { ...range, by_auxiliary: byAux }) });
   const { data: detail } = useQuery({
     queryKey: ['ledger-detail', wsId, range, detailId], queryFn: () => accounting.ledger(wsId, { ...range, account_id: detailId! }), enabled: !!detailId,
   });
@@ -35,11 +38,19 @@ export function LedgerPage() {
 
   return (
     <div className="p-8 max-w-5xl">
-      <div className="mb-6">
+      <div className="mb-6 flex items-start justify-between gap-4 flex-wrap">
+        <div>
         <h1 className="text-xl font-bold">{t('led.title')}</h1>
         <p className="text-sm text-gray-500 mt-1">{t('led.subtitle')}</p>
+        </div>
+        <div className="flex gap-2">
+          <button onClick={() => setShowOpening(true)} className={BTN}>{t('led.openingBalances')}</button>
+          <button onClick={() => setByAux(v => !v)} className={BTN}>{t('led.auxiliary')}</button>
+        </div>
       </div>
       {error && <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 text-red-700 text-sm rounded-lg">{error}</div>}
+      {showOpening && <OpeningBalancesModal wsId={wsId} onClose={() => setShowOpening(false)}
+        onSaved={() => { setShowOpening(false); qc.invalidateQueries({ queryKey: ['ledger', wsId] }); qc.invalidateQueries({ queryKey: ['balance', wsId] }); }} onError={setError} />}
 
       <Card className="p-4 mb-4">
         <div className="flex flex-wrap items-end gap-3">
@@ -75,6 +86,25 @@ export function LedgerPage() {
             </tbody>
           </table>
           {detail?.items?.length === 0 && <p className="p-6 text-center text-gray-400 text-sm">{t('led.empty')}</p>}
+        </Card>
+      ) : byAux ? (
+        <Card className="overflow-hidden">
+          <table className="w-full text-sm">
+            <thead className="border-b border-gray-100 dark:border-gray-800 text-gray-500">
+              <tr><th className={TH}>{t('acc.code')}</th><th className={TH}>{t('acc.name')}</th><th className={TH}>{t('led.auxName')}</th>
+                <th className={`${TH} text-right`}>{t('led.opening')}</th><th className={`${TH} text-right`}>{t('led.periodDebit')}</th>
+                <th className={`${TH} text-right`}>{t('led.periodCredit')}</th><th className={`${TH} text-right`}>{t('led.closing')}</th></tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+              {ledger?.items?.map((r: any, i: number) => (
+                <tr key={i}><td className={`${TD} font-mono text-xs text-gray-500`}>{r.account_code}</td><td className={TD}>{r.account_name}</td>
+                  <td className={TD}>{r.auxiliary}</td>
+                  <td className={`${TD} text-right font-mono`}>{r.opening}</td><td className={`${TD} text-right font-mono`}>{r.debit}</td>
+                  <td className={`${TD} text-right font-mono`}>{r.credit}</td><td className={`${TD} text-right font-mono font-medium`}>{r.closing}</td></tr>
+              ))}
+            </tbody>
+          </table>
+          {ledger?.items?.length === 0 && <p className="p-6 text-center text-gray-400 text-sm">{t('led.auxEmpty')}</p>}
         </Card>
       ) : (
         <Card className="overflow-hidden">
@@ -132,5 +162,60 @@ export function LedgerPage() {
         </div>
       ))}
     </div>
+  );
+}
+
+function OpeningBalancesModal({ wsId, onClose, onSaved, onError }: {
+  wsId: string; onClose: () => void; onSaved: () => void; onError: (m: string) => void;
+}) {
+  const { t } = useI18n();
+  const [items, setItems] = useState<{ account_code: string; account_name: string; balance: string; direction: string }[] | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    accounting.openingBalances(wsId).then((r: any) =>
+      setItems(r.items.map((i: any) => ({ account_code: i.account_code, account_name: i.account_name, balance: i.balance, direction: i.direction }))))
+      .catch((e: Error) => { onError(e.message); onClose(); });
+  }, [wsId]);
+
+  const debit = (items || []).filter(i => i.direction === 'debit').reduce((s, i) => s + num(i.balance), 0);
+  const credit = (items || []).filter(i => i.direction !== 'debit').reduce((s, i) => s + num(i.balance), 0);
+  const balanced = Math.abs(debit - credit) < 0.005;
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      await accounting.setOpeningBalances(wsId, (items || []).map(i => ({ account_code: i.account_code, balance: i.balance || '0' })));
+      onSaved();
+    } catch (e) { onError(errorMessage(e, 'Save failed')); }
+    finally { setSaving(false); }
+  };
+
+  return (
+    <Modal title={t('led.obTitle')} onClose={onClose} wide>
+      <p className="text-xs text-gray-500 mb-3">{t('led.obHint')}</p>
+      <table className="w-full text-sm mb-3">
+        <thead className="text-gray-500"><tr><th className={TH}>{t('acc.code')}</th><th className={TH}>{t('acc.name')}</th><th className={`${TH} text-right`}>{t('led.opening')}</th></tr></thead>
+        <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+          {(items || []).map(i => (
+            <tr key={i.account_code}>
+              <td className={`${TD} font-mono text-xs text-gray-500`}>{i.account_code}</td>
+              <td className={TD}>{i.account_name}</td>
+              <td className={TD}><input inputMode="decimal" value={i.balance} className={`${INPUT} text-right`}
+                onChange={e => setItems(ls => ls!.map(x => x.account_code === i.account_code ? { ...x, balance: e.target.value } : x))} /></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="flex items-center justify-between text-sm gap-3 flex-wrap">
+        <span>{t('led.obDebitTotal')} <strong className="font-mono">{money(debit)}</strong>
+          <span className="ml-4">{t('led.obCreditTotal')} <strong className="font-mono">{money(credit)}</strong></span>
+          <span className={`ml-4 ${balanced ? 'text-green-600' : 'text-red-600'}`}>{balanced ? t('vou.balanced') : t('vou.unbalanced')}</span></span>
+        <div className="flex gap-2">
+          <button onClick={onClose} className={BTN}>{t('common.cancel')}</button>
+          <button onClick={save} disabled={!items || !balanced || saving} className={BTN_PRIMARY}>{t('common.save')}</button>
+        </div>
+      </div>
+    </Modal>
   );
 }

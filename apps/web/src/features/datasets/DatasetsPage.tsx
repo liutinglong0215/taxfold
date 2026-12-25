@@ -53,8 +53,9 @@ function CreateDatasetModal({ wsId, onClose }: { wsId: string; onClose: () => vo
 
 function UploadModal({ wsId, dataset, onClose }: { wsId: string; dataset: Dataset; onClose: () => void }) {
   const qc = useQueryClient();
-  const { t } = useI18n();
+  const { t, tf } = useI18n();
   const [file, setFile] = useState<File | null>(null);
+  const [encoding, setEncoding] = useState('auto');
   const [uploadResult, setUploadResult] = useState<any>(null);
   const [mapping, setMapping] = useState<Record<string, string>>({});
   const [step, setStep] = useState<'upload' | 'map' | 'done'>('upload');
@@ -65,7 +66,7 @@ function UploadModal({ wsId, dataset, onClose }: { wsId: string; dataset: Datase
     if (!file) return;
     setLoading(true); setError('');
     try {
-      const res = await datasets.upload(wsId, dataset.id, file);
+      const res = await datasets.upload(wsId, dataset.id, file, encoding);
       setUploadResult(res);
       // Init mapping with identity
       const m: Record<string, string> = {};
@@ -103,6 +104,15 @@ function UploadModal({ wsId, dataset, onClose }: { wsId: string; dataset: Datase
                 className="text-sm" />
             </div>
             {file && <p className="text-sm text-gray-600">{t('ds.selected')} <strong>{file.name}</strong> ({(file.size / 1024).toFixed(1)} KB)</p>}
+            <div>
+              <label className="block text-xs text-gray-500 mb-1">{t('ds.encoding')}</label>
+              <select value={encoding} onChange={e => setEncoding(e.target.value)} className="px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm">
+                <option value="auto">{t('ds.encodingAuto')}</option>
+                <option value="utf-8-sig">UTF-8</option>
+                <option value="gb18030">GBK / GB18030</option>
+                <option value="utf-16">UTF-16</option>
+              </select>
+            </div>
             <div className="flex justify-end gap-2">
               <button onClick={onClose} className="px-4 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800">{t('common.cancel')}</button>
               <button onClick={handleUpload} disabled={!file || loading}
@@ -117,6 +127,7 @@ function UploadModal({ wsId, dataset, onClose }: { wsId: string; dataset: Datase
           <div className="space-y-4">
             <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-3 text-sm">
               <strong>{uploadResult.total_rows}</strong>{t('ds.rowsSuffix')}
+              {uploadResult.encoding && <span className="ml-2 text-gray-400">{tf('ds.encodingDetected', { enc: uploadResult.encoding })}</span>}
               {uploadResult.parse_errors?.length > 0 && <span className="text-amber-600"> {t('ds.warnings')} {uploadResult.parse_errors.join(', ')}</span>}
             </div>
             <h3 className="text-sm font-medium">{t('ds.mapTitle')}</h3>

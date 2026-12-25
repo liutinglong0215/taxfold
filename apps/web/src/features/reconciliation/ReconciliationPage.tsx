@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../app/AuthContext';
-import { reconciliation, datasets } from '../../lib/api';
+import { accounting, reconciliation, datasets, type Account } from '../../lib/api';
 import { useI18n, tStatus, tCategory, fmtDateTime } from '../../i18n';
-import { Plus, Play, GitMerge, Download, ChevronRight } from 'lucide-react';
+import { Plus, Play, GitMerge, Download, ChevronRight, Copy, RotateCcw, BookOpen, FileSpreadsheet } from 'lucide-react';
+import { Modal, BTN, BTN_PRIMARY, INPUT, errorMessage } from '../accounting/shared';
 
 function StatusBadge({ status }: { status: string }) {
   const cls: Record<string, string> = {
@@ -32,6 +33,9 @@ function CreateJobModal({ wsId, onClose }: { wsId: string; onClose: () => void }
   const [matchFields, setMatchFields] = useState('reference_id');
   const [amountTol, setAmountTol] = useState('');
   const [dateTol, setDateTol] = useState('0');
+  const [split, setSplit] = useState(false);
+  const [offset, setOffset] = useState(true);
+  const [fuzzy, setFuzzy] = useState(false);
   const [error, setError] = useState('');
 
   const mut = useMutation({
@@ -49,6 +53,9 @@ function CreateJobModal({ wsId, onClose }: { wsId: string; onClose: () => void }
         amount_field: 'amount',
         date_field: 'transaction_date',
         fuzzy_threshold: 0.85,
+        split_matching: split,
+        offset_matching: offset,
+        fuzzy_candidates: fuzzy,
       },
     }),
     onSuccess: () => { qc.invalidateQueries({ queryKey: ['recon', wsId] }); onClose(); },
@@ -103,6 +110,12 @@ function CreateJobModal({ wsId, onClose }: { wsId: string; onClose: () => void }
               <input type="number" value={dateTol} onChange={e => setDateTol(e.target.value)} min="0"
                 className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
             </div>
+          </div>
+
+          <div className="space-y-1.5 text-sm">
+            <label className="flex items-center gap-2"><input type="checkbox" checked={split} onChange={e => setSplit(e.target.checked)} />{t('recon.split')}</label>
+            <label className="flex items-center gap-2"><input type="checkbox" checked={offset} onChange={e => setOffset(e.target.checked)} />{t('recon.offset')}</label>
+            <label className="flex items-center gap-2"><input type="checkbox" checked={fuzzy} onChange={e => setFuzzy(e.target.checked)} />{t('recon.fuzzy')}</label>
           </div>
         </div>
         <div className="flex justify-end gap-2 mt-5">
@@ -166,6 +179,9 @@ export function ReconciliationPage() {
   const qc = useQueryClient();
   const [showCreate, setShowCreate] = useState(false);
   const [selectedJob, setSelectedJob] = useState<string | null>(null);
+  const [voucherJob, setVoucherJob] = useState<string | null>(null);
+  const [notice, setNotice] = useState('');
+  const [error, setError] = useState('');
 
   const { data: jobs, isLoading } = useQuery({
     queryKey: ['recon', workspace?.id],
@@ -191,6 +207,9 @@ export function ReconciliationPage() {
           <Plus size={16} />{t('recon.new')}
         </button>
       </div>
+
+      {error && <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 text-red-700 text-sm rounded-lg">{error}</div>}
+      {notice && <div className="mb-4 p-3 bg-green-50 dark:bg-green-900/20 text-green-700 text-sm rounded-lg">{notice}</div>}
 
       {isLoading && <div className="text-gray-400">{t('common.loading')}</div>}
 
@@ -227,11 +246,29 @@ export function ReconciliationPage() {
                     <Play size={12} />{t('recon.run')}
                   </button>
                 )}
+                {(job.status === 'completed' || job.status === 'completed_with_warnings' || job.status === 'failed') && (
+                  <button onClick={() => runMut.mutate(job.id)} disabled={runMut.isPending} title={t('recon.rerun')}
+                    className="flex items-center gap-1 px-3 py-1.5 border border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg text-xs">
+                    <RotateCcw size={12} />{t('recon.rerun')}
+                  </button>
+                )}
+                <button onClick={async () => { try { await reconciliation.duplicate(workspace!.id, job.id); qc.invalidateQueries({ queryKey: ['recon', workspace!.id] }); } catch (e) { setError((e as Error).message); } }} title={t('recon.copy')}
+                  className="flex items-center gap-1 px-3 py-1.5 border border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg text-xs">
+                  <Copy size={12} />{t('recon.copy')}
+                </button>
                 {(job.status === 'completed' || job.status === 'completed_with_warnings') && (
                   <>
-                    <button onClick={() => reconciliation.export(workspace!.id, job.id)}
+                    <button onClick={() => reconciliation.export(workspace!.id, job.id, 'xlsx', undefined, job.name)}
                       className="flex items-center gap-1 px-3 py-1.5 border border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg text-xs">
-                      <Download size={12} />{t('recon.export')}
+                      <FileSpreadsheet size={12} />{t('recon.exportXlsx')}
+                    </button>
+                    <button onClick={() => reconciliation.export(workspace!.id, job.id, 'csv', undefined, job.name)}
+                      className="flex items-center gap-1 px-3 py-1.5 border border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg text-xs">
+                      <Download size={12} />{t('recon.exportCsv')}
+                    </button>
+                    <button onClick={() => setVoucherJob(job.id)}
+                      className="flex items-center gap-1 px-3 py-1.5 border border-blue-300 dark:border-blue-800 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg text-xs">
+                      <BookOpen size={12} />{t('recon.toVouchers')}
                     </button>
                     <button onClick={() => setSelectedJob(selectedJob === job.id ? null : job.id)}
                       className="flex items-center gap-1 px-3 py-1.5 border border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800 rounded-lg text-xs">
@@ -247,6 +284,53 @@ export function ReconciliationPage() {
       </div>
 
       {showCreate && <CreateJobModal wsId={workspace!.id} onClose={() => setShowCreate(false)} />}
+      {voucherJob && <GenerateVouchersModal wsId={workspace!.id} jobId={voucherJob} onClose={() => setVoucherJob(null)}
+        onDone={msg => { setVoucherJob(null); setNotice(msg); qc.invalidateQueries({ queryKey: ['vouchers', workspace!.id] }); }} onError={setError} />}
     </div>
+  );
+}
+
+function GenerateVouchersModal({ wsId, jobId, onClose, onDone, onError }: {
+  wsId: string; jobId: string; onClose: () => void; onDone: (msg: string) => void; onError: (m: string) => void;
+}) {
+  const { t, tf } = useI18n();
+  const { data: accounts } = useQuery({ queryKey: ['accounts', wsId], queryFn: () => accounting.listAccounts(wsId) });
+  const [debit, setDebit] = useState('1002');
+  const [credit, setCredit] = useState('1122');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  const [busy, setBusy] = useState(false);
+  const options = (accounts || []).filter(a => a.is_active).sort((a, b) => a.code.localeCompare(b.code));
+  const pick = (v: string, set: (s: string) => void) => (
+    <select value={v} onChange={e => set(e.target.value)} className={INPUT}>
+      {options.map((a: Account) => <option key={a.id} value={a.code}>{a.code} {a.name}</option>)}
+    </select>
+  );
+  const run = async () => {
+    setBusy(true);
+    try {
+      const r = await reconciliation.generateVouchers(wsId, jobId, {
+        debit_account_code: debit, credit_account_code: credit, from_date: from || undefined, to_date: to || undefined,
+      });
+      onDone(tf('recon.tvDone', { created: r.created, skipped: r.skipped }));
+    } catch (e) { onError(errorMessage(e, 'Generate failed')); }
+    finally { setBusy(false); }
+  };
+  return (
+    <Modal title={t('recon.tvTitle')} onClose={onClose}>
+      <p className="text-xs text-gray-500 mb-3">{t('recon.tvHint')}</p>
+      <div className="space-y-3">
+        <div><label className="block text-xs text-gray-500 mb-1">{t('recon.tvDebit')}</label>{pick(debit, setDebit)}</div>
+        <div><label className="block text-xs text-gray-500 mb-1">{t('recon.tvCredit')}</label>{pick(credit, setCredit)}</div>
+        <div className="grid grid-cols-2 gap-2">
+          <div><label className="block text-xs text-gray-500 mb-1">{t('recon.tvFrom')}</label><input type="date" value={from} onChange={e => setFrom(e.target.value)} className={INPUT} /></div>
+          <div><label className="block text-xs text-gray-500 mb-1">{t('recon.tvTo')}</label><input type="date" value={to} onChange={e => setTo(e.target.value)} className={INPUT} /></div>
+        </div>
+      </div>
+      <div className="flex justify-end gap-2 mt-5">
+        <button onClick={onClose} className={BTN}>{t('common.cancel')}</button>
+        <button onClick={run} disabled={busy} className={BTN_PRIMARY}>{t('recon.toVouchers')}</button>
+      </div>
+    </Modal>
   );
 }

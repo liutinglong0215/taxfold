@@ -4,6 +4,27 @@ export type Release = { version: string; date: string; changes: ReleaseNote[] };
 // 新版本发布时在这里最上面加一条，并把 apps/desktop/package.json 的 version 改成相同的版本号。
 export const releases: Release[] = [
   {
+    version: '1.5.0',
+    date: '2026-12-25',
+    changes: [
+      { zh: '对账引擎新增组合匹配：一笔收款可以对应多笔订单，一笔订单也可以由多笔付款组成', en: 'Split matching: one payout can cover several orders, and one order can be paid in several instalments' },
+      { zh: '对账引擎新增正负冲抵：同一编号、金额相反的两条记录（如销售与退款）视为匹配', en: 'Offset matching: two records with the same key and opposite amounts, such as a sale and its refund, count as matched' },
+      { zh: '未匹配的记录可以给出疑似候选，由人工确认；同一编号有多条记录时按金额和日期自动区分', en: 'Unmatched rows can get suggested candidates for manual review; rows sharing a key are told apart by amount and date' },
+      { zh: '疑似重复：同一编号在一边出现多次、另一边较少时，多出的记录标为“疑似重复”而不是“缺失”', en: 'Duplicate candidates: when a key occurs more often on one side, the extra rows are flagged as duplicates instead of missing' },
+      { zh: '导入 CSV 自动识别 GBK/GB18030 编码，也可以手动指定；日期支持 20260115、2026/01/15 和 Excel 序列号', en: 'CSV imports detect GBK/GB18030 encoding automatically or use a chosen one; dates accept 20260115, 2026/01/15 and Excel serial numbers' },
+      { zh: '对账结果可以导出 Excel（差异明细和汇总两个工作表），CSV 导出按列平铺两边字段', en: 'Reconciliation results export to Excel with detail and summary sheets; the CSV export spreads both sides into columns' },
+      { zh: '对账任务可以重新运行和复制；已匹配的结果可以一键生成记账凭证', en: 'Reconciliation jobs can be re-run and copied; matched results can be turned into bookkeeping vouchers in one step' },
+      { zh: '记账凭证支持修改和红冲，凭证行可以填写辅助核算（客户/供应商）', en: 'Vouchers can be edited and reversed with a red-letter voucher; lines can carry an auxiliary label such as a customer or supplier' },
+      { zh: '新增期初余额录入，账簿、资产负债表和现金流量表都计入期初余额', en: 'Opening balances can be entered and are included in the ledger, balance sheet and cash flow statement' },
+      { zh: '新增结账管理：按月结账后锁定该期间的凭证，可反结账；新增期末结转和本年利润结转到利润分配', en: 'Period closing locks a month\'s vouchers until it is reopened; closing entries carry income and expense to 本年利润 and on to 利润分配' },
+      { zh: '新增现金流量表（经营活动、投资活动、筹资活动）', en: 'Added a cash flow statement for operating, investing and financing activities' },
+      { zh: '新增固定资产：登记资产、按月计提折旧并自动生成凭证', en: 'Added fixed assets: register assets, depreciate monthly and create the vouchers automatically' },
+      { zh: '新增发票台账：登记销项和进项发票，并与同期申报计税依据核对', en: 'Added an invoice register for sales and purchase invoices, checked against the taxable base of the same period' },
+      { zh: '税费计算结果可以一键生成缴税凭证', en: 'A tax calculation can be booked as a payable voucher in one step' },
+      { zh: '新增数据管理：导出备份、从备份恢复、清理已导入的原始文件', en: 'Added data management: export a backup, restore from it and remove imported source files' },
+    ],
+  },
+  {
     version: '1.4.2',
     date: '2026-12-25',
     changes: [

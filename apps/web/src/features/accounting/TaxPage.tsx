@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Pencil, Download, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
+import { Plus, Pencil, Download, Trash2, ChevronDown, ChevronUp, BookOpen } from 'lucide-react';
 import { useAuth } from '../../app/AuthContext';
 import { useI18n } from '../../i18n';
 import { accounting, exportTemplates, type ExportTemplate, type TaxRule } from '../../lib/api';
@@ -56,6 +56,7 @@ export function TaxPage() {
   const [form, setForm] = useState<RuleId | null>(null);
   const [period, setPeriod] = useState({ start: monthStart(), end: today() });
   const [openId, setOpenId] = useState<string | null>(null);
+  const [notice, setNotice] = useState('');
 
   const rules = useQuery({ queryKey: ['tax-rules', wsId], queryFn: () => accounting.listTaxRules(wsId) });
   const history = useQuery({ queryKey: ['tax-calcs', wsId], queryFn: () => accounting.listCalculations(wsId) });
@@ -86,6 +87,14 @@ export function TaxPage() {
     }
   };
 
+  const makeVoucher = async (id: string) => {
+    try {
+      await accounting.taxVoucher(wsId, id);
+      setNotice(t('tax.voucherDone')); setError('');
+      qc.invalidateQueries({ queryKey: ['vouchers', wsId] });
+    } catch (e) { setError(errorMessage(e, 'Book voucher failed')); }
+  };
+
   return (
     <div className="p-8 max-w-5xl">
       <div className="flex items-center justify-between mb-6">
@@ -95,6 +104,7 @@ export function TaxPage() {
         </div>
       </div>
       {error && <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 text-red-700 text-sm rounded-lg">{error}</div>}
+      {notice && <div className="mb-4 p-3 bg-green-50 dark:bg-green-900/20 text-green-700 text-sm rounded-lg">{notice}</div>}
       <p className="mb-4 text-xs text-amber-700 dark:text-amber-400">{t('tax.builtinNote')}</p>
 
       <div className="flex items-center justify-between mb-3">
@@ -168,6 +178,7 @@ export function TaxPage() {
             </div>
             <div className="flex items-center gap-2">
               <button onClick={() => doExport(c.id)} className={`${BTN} flex items-center gap-1 text-xs`}><Download size={12} />{t('tax.export')}</button>
+              <button onClick={() => makeVoucher(c.id)} className={`${BTN} flex items-center gap-1 text-xs`}><BookOpen size={12} />{t('tax.makeVoucher')}</button>
               <button onClick={() => setOpenId(openId === c.id ? null : c.id)} className={`${BTN} flex items-center gap-1 text-xs`}>
                 {openId === c.id ? <ChevronUp size={12} /> : <ChevronDown size={12} />}{openId === c.id ? t('tax.hideDetail') : t('tax.showDetail')}
               </button>

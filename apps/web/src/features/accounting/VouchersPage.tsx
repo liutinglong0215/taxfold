@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Plus, Upload, Download, Trash2 } from 'lucide-react';
+import { Plus, Upload, Download, Trash2, Pencil, Undo2 } from 'lucide-react';
 import { useAuth } from '../../app/AuthContext';
-import { useI18n } from '../../i18n';
+import { useI18n, type TKey } from '../../i18n';
 import { accounting, type Account, type Voucher } from '../../lib/api';
 import { Modal, Card, INPUT, BTN, BTN_PRIMARY, TH, TD, num, money, errorMessage, today } from './shared';
 
-type DraftLine = { account_code: string; debit: string; credit: string; summary: string };
-const emptyLine = (): DraftLine => ({ account_code: '', debit: '', credit: '', summary: '' });
+type DraftLine = { account_code: string; debit: string; credit: string; summary: string; auxiliary: string };
+const emptyLine = (): DraftLine => ({ account_code: '', debit: '', credit: '', summary: '', auxiliary: '' });
+const SOURCE_KEY = (s?: string) => `vou.source.${s || 'manual'}` as TKey;
 
 const TEMPLATE = '凭证日期,凭证号,摘要,科目代码,借方金额,贷方金额\n2026-01-10,记-202601-01,示例：销售收款,1002,1130,\n2026-01-10,记-202601-01,示例：销售收款,5001,,1000\n2026-01-10,记-202601-01,示例：销售收款,22210102,,130\n';
 
@@ -19,6 +20,7 @@ export function VouchersPage() {
   const [range, setRange] = useState({ start: '', end: '' });
   const [page, setPage] = useState(1);
   const [showNew, setShowNew] = useState(false);
+  const [editing, setEditing] = useState<Voucher | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -33,6 +35,15 @@ export function VouchersPage() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['vouchers', wsId] }),
     onError: (e: Error) => setError(e.message),
   });
+
+  const reverse = async (v: Voucher) => {
+    if (!confirm(t('vou.reverseConfirm'))) return;
+    try {
+      await accounting.reverseVoucher(wsId, v.id);
+      setNotice(t('vou.source.reversal')); setError('');
+      qc.invalidateQueries({ queryKey: ['vouchers', wsId] });
+    } catch (e) { setError(errorMessage(e, 'Reverse failed')); }
+  };
 
   const importFile = async (file: File) => {
     setError(''); setNotice('');
@@ -99,11 +110,26 @@ export function VouchersPage() {
               <span className="font-medium">{v.voucher_no}</span>
               <span className="text-gray-500 ml-3">{v.voucher_date}</span>
               <span className="ml-3">{v.summary}</span>
+              {v.source_type && v.source_type !== 'manual' && (
+                <span className="ml-2 px-1.5 py-0.5 rounded text-xs bg-gray-100 dark:bg-gray-800 text-gray-500">{t(SOURCE_KEY(v.source_type))}</span>
+              )}
             </div>
-            <button onClick={() => { if (confirm(t('vou.deleteConfirm'))) remove.mutate(v.id); }}
-              className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 rounded text-red-500" title={t('acc.delete')}>
-              <Trash2 size={14} />
-            </button>
+            <div className="flex items-center gap-1">
+              {!v.reversal_of_id && (
+                <>
+                  <button onClick={() => setEditing(v)} className="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded text-gray-500" title={t('vou.edit')}>
+                    <Pencil size={14} />
+                  </button>
+                  <button onClick={() => reverse(v)} className="p-1.5 hover:bg-amber-50 dark:hover:bg-amber-900/20 rounded text-amber-600" title={t('vou.reverse')}>
+                    <Undo2 size={14} />
+                  </button>
+                </>
+              )}
+              <button onClick={() => { if (confirm(t('vou.deleteConfirm'))) remove.mutate(v.id); }}
+                className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 rounded text-red-500" title={t('acc.delete')}>
+                <Trash2 size={14} />
+              </button>
+            </div>
           </div>
           <table className="w-full text-sm">
             <thead className="text-gray-500">
@@ -112,7 +138,7 @@ export function VouchersPage() {
             <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
               {v.lines.map(l => (
                 <tr key={l.id}>
-                  <td className={TD}>{l.summary}</td>
+                  <td className={TD}>{l.summary}{l.auxiliary && <span className="ml-2 text-xs text-gray-500">[{l.auxiliary}]</span>}</td>
                   <td className={TD}><span className="font-mono text-xs text-gray-500 mr-2">{l.account_code}</span>{l.account_name}</td>
                   <td className={`${TD} text-right font-mono`}>{num(l.debit) ? money(l.debit) : ''}</td>
                   <td className={`${TD} text-right font-mono`}>{num(l.credit) ? money(l.credit) : ''}</td>
@@ -143,18 +169,25 @@ export function VouchersPage() {
           onSaved={() => { setShowNew(false); setNotice(t('vou.saved')); setError(''); qc.invalidateQueries({ queryKey: ['vouchers', wsId] }); }}
           onError={msg => setError(msg)} />
       )}
+      {editing && (
+        <VoucherForm accounts={accounts || []} initial={editing} onClose={() => setEditing(null)}
+          onSaved={() => { setEditing(null); setNotice(t('vou.saved')); setError(''); qc.invalidateQueries({ queryKey: ['vouchers', wsId] }); }}
+          onError={msg => setError(msg)} />
+      )}
     </div>
   );
 }
 
-function VoucherForm({ accounts, onClose, onSaved, onError }: {
-  accounts: Account[]; onClose: () => void; onSaved: () => void; onError: (msg: string) => void;
+function VoucherForm({ accounts, initial, onClose, onSaved, onError }: {
+  accounts: Account[]; initial?: Voucher; onClose: () => void; onSaved: () => void; onError: (msg: string) => void;
 }) {
   const { workspace } = useAuth();
   const { t } = useI18n();
-  const [date, setDate] = useState(today());
-  const [summary, setSummary] = useState('');
-  const [lines, setLines] = useState<DraftLine[]>([{ ...emptyLine() }, { ...emptyLine() }]);
+  const [date, setDate] = useState(initial?.voucher_date || today());
+  const [summary, setSummary] = useState(initial?.summary || '');
+  const [lines, setLines] = useState<DraftLine[]>(initial
+    ? initial.lines.map(l => ({ account_code: l.account_code, debit: l.debit, credit: l.credit, summary: l.summary, auxiliary: l.auxiliary || '' }))
+    : [{ ...emptyLine() }, { ...emptyLine() }]);
   const [saving, setSaving] = useState(false);
 
   const update = (i: number, patch: Partial<DraftLine>) => setLines(ls => ls.map((l, idx) => (idx === i ? { ...l, ...patch } : l)));
@@ -165,10 +198,12 @@ function VoucherForm({ accounts, onClose, onSaved, onError }: {
   const save = async () => {
     setSaving(true);
     try {
-      await accounting.createVoucher(workspace!.id, {
+      const body = {
         voucher_date: date, summary,
         lines: lines.filter(l => l.account_code).map(l => ({ ...l, debit: num(l.debit), credit: num(l.credit) })),
-      });
+      };
+      if (initial) await accounting.updateVoucher(workspace!.id, initial.id, body);
+      else await accounting.createVoucher(workspace!.id, body);
       onSaved();
     } catch (e) {
       onError(errorMessage(e, 'Save failed'));
@@ -178,7 +213,7 @@ function VoucherForm({ accounts, onClose, onSaved, onError }: {
   };
 
   return (
-    <Modal title={t('vou.new')} onClose={onClose} wide>
+    <Modal title={initial ? t('vou.edit') : t('vou.new')} onClose={onClose} wide>
       <div className="grid grid-cols-2 gap-3 mb-4">
         <div>
           <label className="block text-xs text-gray-500 mb-1">{t('acc.date')}</label>
@@ -192,7 +227,7 @@ function VoucherForm({ accounts, onClose, onSaved, onError }: {
 
       <table className="w-full text-sm mb-2">
         <thead className="text-gray-500">
-          <tr><th className={TH}>{t('acc.account')}</th><th className={TH}>{t('acc.summary')}</th><th className={`${TH} text-right`}>{t('acc.debit')}</th><th className={`${TH} text-right`}>{t('acc.credit')}</th><th className={TH}></th></tr>
+          <tr><th className={TH}>{t('acc.account')}</th><th className={TH}>{t('acc.summary')}</th><th className={TH}>{t('vou.auxiliary')}</th><th className={`${TH} text-right`}>{t('acc.debit')}</th><th className={`${TH} text-right`}>{t('acc.credit')}</th><th className={TH}></th></tr>
         </thead>
         <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
           {lines.map((l, i) => (
@@ -206,6 +241,7 @@ function VoucherForm({ accounts, onClose, onSaved, onError }: {
                 </select>
               </td>
               <td className={TD}><input value={l.summary} onChange={e => update(i, { summary: e.target.value })} className={INPUT} placeholder={summary} /></td>
+              <td className={TD}><input value={l.auxiliary} onChange={e => update(i, { auxiliary: e.target.value })} className={INPUT} /></td>
               <td className={TD}><input inputMode="decimal" value={l.debit} onChange={e => update(i, { debit: e.target.value })} className={INPUT} /></td>
               <td className={TD}><input inputMode="decimal" value={l.credit} onChange={e => update(i, { credit: e.target.value })} className={INPUT} /></td>
               <td className={TD}>

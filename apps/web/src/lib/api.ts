@@ -99,10 +99,11 @@ export const datasets = {
   get: (wsId: string, dsId: string) => request<Dataset>(`/workspaces/${wsId}/datasets/${dsId}`),
   delete: (wsId: string, dsId: string) =>
     request<void>(`/workspaces/${wsId}/datasets/${dsId}`, { method: 'DELETE' }),
-  upload: async (wsId: string, dsId: string, file: File) => {
+  upload: async (wsId: string, dsId: string, file: File, encoding = 'auto') => {
     const token = getToken();
     const form = new FormData();
     form.append('file', file);
+    form.append('encoding', encoding);
     const res = await fetch(`${API_BASE}/workspaces/${wsId}/datasets/${dsId}/upload`, {
       method: 'POST',
       headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -136,16 +137,27 @@ export const reconciliation = {
   get: (wsId: string, jobId: string) => request<ReconJob>(`/workspaces/${wsId}/reconciliation/jobs/${jobId}`),
   run: (wsId: string, jobId: string) =>
     request<ReconJob>(`/workspaces/${wsId}/reconciliation/jobs/${jobId}/run`, { method: 'POST' }),
+  duplicate: (wsId: string, jobId: string, body?: Record<string, unknown>) =>
+    request<ReconJob>(`/workspaces/${wsId}/reconciliation/jobs/${jobId}/duplicate`, { method: 'POST', body: JSON.stringify(body || {}) }),
+  generateVouchers: (wsId: string, jobId: string, body: { debit_account_code: string; credit_account_code: string; from_date?: string; to_date?: string }) =>
+    request<{ created: number; skipped: number }>(`/workspaces/${wsId}/reconciliation/jobs/${jobId}/vouchers`, {
+      method: 'POST', body: JSON.stringify(body),
+    }),
   results: (wsId: string, jobId: string, page = 1, category?: string) =>
     request<{ results: unknown[]; summary: Record<string, number>; total: number }>(
       `/workspaces/${wsId}/reconciliation/jobs/${jobId}/results?page=${page}${category ? `&category=${category}` : ''}`
     ),
-  export: (wsId: string, jobId: string, format = 'csv', filter?: string) => {
-    const url =`${API_BASE}/workspaces/${wsId}/reconciliation/jobs/${jobId}/export?format=${format}${filter ? `&filter=${filter}` : ''}`;
+  export: async (wsId: string, jobId: string, format = 'xlsx', filter?: string, name = 'reconciliation') => {
+    const res = await fetch(`${API_BASE}/workspaces/${wsId}/reconciliation/jobs/${jobId}/export?format=${format}${filter ? `&filter=${filter}` : ''}`, {
+      headers: { Authorization: `Bearer ${getToken()}` },
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const blob = await res.blob();
     const a = document.createElement('a');
-    a.href = url;
-    // Can't set Authorization in anchor tag — open in new tab
-    window.open(url, '_blank');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${name}-${new Date().toISOString().slice(0, 10)}.${format}`;
+    a.click();
+    URL.revokeObjectURL(a.href);
   },
 };
 
@@ -182,9 +194,12 @@ export type Account = {
 };
 export type VoucherLine = {
   id: string; line_no: number; account_id: string; account_code: string; account_name: string;
-  summary: string; debit: string; credit: string;
+  summary: string; debit: string; credit: string; auxiliary?: string | null;
 };
-export type Voucher = { id: string; voucher_no: string; voucher_date: string; summary: string; lines: VoucherLine[] };
+export type Voucher = {
+  id: string; voucher_no: string; voucher_date: string; summary: string; lines: VoucherLine[];
+  source_type?: string; reversal_of_id?: string | null;
+};
 export type TaxRule = {
   id: string; name: string; tax_type: string; taxpayer_type: string; version: number;
   effective_from: string | null; effective_to: string | null; definition: Record<string, any>;
@@ -192,7 +207,7 @@ export type TaxRule = {
 };
 
 const acc = (wsId: string) => `/workspaces/${wsId}/accounting`;
-const qs = (params: Record<string, string | number | undefined>) =>
+const qs = (params: Record<string, string | number | boolean | undefined>) =>
   Object.entries(params).filter(([, v]) => v !== undefined && v !== '')
     .map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&');
 
@@ -205,6 +220,10 @@ export const accounting = {
     request<{ items: Voucher[]; total: number; pages: number }>(`${acc(wsId)}/vouchers?${qs(params)}`),
   createVoucher: (wsId: string, body: unknown) =>
     request<Voucher>(`${acc(wsId)}/vouchers`, { method: 'POST', body: JSON.stringify(body) }),
+  updateVoucher: (wsId: string, id: string, body: unknown) =>
+    request<Voucher>(`${acc(wsId)}/vouchers/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+  reverseVoucher: (wsId: string, id: string, voucher_date?: string) =>
+    request<Voucher>(`${acc(wsId)}/vouchers/${id}/reverse`, { method: 'POST', body: JSON.stringify(voucher_date ? { voucher_date } : {}) }),
   deleteVoucher: (wsId: string, id: string) => request<void>(`${acc(wsId)}/vouchers/${id}`, { method: 'DELETE' }),
   importVouchers: async (wsId: string, file: File) => {
     const form = new FormData();
@@ -217,11 +236,37 @@ export const accounting = {
     return body as { created: number; skipped: number; errors: { row: number; error: string }[] };
   },
 
-  ledger: (wsId: string, params: { start?: string; end?: string; account_id?: string }) =>
+  ledger: (wsId: string, params: { start?: string; end?: string; account_id?: string; by_auxiliary?: boolean }) =>
     request<any>(`${acc(wsId)}/ledger?${qs(params)}`),
   balanceSheet: (wsId: string, asOf: string) => request<any>(`${acc(wsId)}/balance-sheet?${qs({ as_of: asOf })}`),
   incomeStatement: (wsId: string, start: string, end: string) =>
     request<any>(`${acc(wsId)}/income-statement?${qs({ start, end })}`),
+  openingBalances: (wsId: string) => request<any>(`${acc(wsId)}/opening-balances`),
+  setOpeningBalances: (wsId: string, items: { account_code: string; balance: string }[]) =>
+    request<any>(`${acc(wsId)}/opening-balances`, { method: 'PUT', body: JSON.stringify({ items }) }),
+  periods: (wsId: string) => request<any>(`${acc(wsId)}/periods`),
+  closePeriod: (wsId: string, period: string, note?: string) =>
+    request<any>(`${acc(wsId)}/periods/close`, { method: 'POST', body: JSON.stringify({ period, note }) }),
+  reopenPeriod: (wsId: string, period: string) => request<any>(`${acc(wsId)}/periods/${period}/close`, { method: 'DELETE' }),
+  closingEntries: (wsId: string, start: string, end: string, transfer_profit: boolean) =>
+    request<any>(`${acc(wsId)}/closing-entries`, { method: 'POST', body: JSON.stringify({ start, end, transfer_profit }) }),
+  cashFlow: (wsId: string, start: string, end: string, cash_codes?: string) =>
+    request<any>(`${acc(wsId)}/cash-flow?${qs({ start, end, cash_codes })}`),
+  taxVoucher: (wsId: string, calcId: string) =>
+    request<any>(`${acc(wsId)}/tax-calculations/${calcId}/voucher`, { method: 'POST', body: '{}' }),
+  listAssets: (wsId: string) => request<any[]>(`${acc(wsId)}/fixed-assets`),
+  createAsset: (wsId: string, body: unknown) => request<any>(`${acc(wsId)}/fixed-assets`, { method: 'POST', body: JSON.stringify(body) }),
+  updateAsset: (wsId: string, id: string, body: unknown) => request<any>(`${acc(wsId)}/fixed-assets/${id}`, { method: 'PATCH', body: JSON.stringify(body) }),
+  deleteAsset: (wsId: string, id: string) => request<void>(`${acc(wsId)}/fixed-assets/${id}`, { method: 'DELETE' }),
+  depreciate: (wsId: string, period: string) =>
+    request<any>(`${acc(wsId)}/fixed-assets/depreciate`, { method: 'POST', body: JSON.stringify({ period }) }),
+  listInvoices: (wsId: string, params: { start?: string; end?: string; kind?: string }) =>
+    request<any>(`${acc(wsId)}/invoices?${qs(params)}`),
+  invoiceSummary: (wsId: string, start: string, end: string) =>
+    request<any>(`${acc(wsId)}/invoices/summary?${qs({ start, end })}`),
+  createInvoice: (wsId: string, body: unknown) => request<any>(`${acc(wsId)}/invoices`, { method: 'POST', body: JSON.stringify(body) }),
+  updateInvoice: (wsId: string, id: string, body: unknown) => request<any>(`${acc(wsId)}/invoices/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+  deleteInvoice: (wsId: string, id: string) => request<void>(`${acc(wsId)}/invoices/${id}`, { method: 'DELETE' }),
 
   listTaxRules: (wsId: string) => request<TaxRule[]>(`${acc(wsId)}/tax-rules`),
   createTaxRule: (wsId: string, body: unknown) =>
@@ -271,6 +316,28 @@ export const exportTemplates = {
     const body = await res.json();
     if (!res.ok) throw new Error(body.error || body.detail || 'Upload failed');
     return body as ExportTemplate;
+  },
+};
+
+// ── Data management ───────────────────────────────────────────────────────────
+
+export const maintenance = {
+  storage: (wsId: string) => request<any>(`/workspaces/${wsId}/storage`),
+  cleanUploads: (wsId: string) => request<{ removed: number }>(`/workspaces/${wsId}/storage/upload-files`, { method: 'DELETE' }),
+  backup: async (wsId: string) => {
+    const res = await fetch(`${API_BASE}/workspaces/${wsId}/backup`, { headers: { Authorization: `Bearer ${getToken()}` } });
+    if (!res.ok) { let m = `HTTP ${res.status}`; try { m = (await res.json()).error || m; } catch {} throw new Error(m); }
+    return res.blob();
+  },
+  restore: async (wsId: string, file: File) => {
+    const form = new FormData();
+    form.append('file', file);
+    const res = await fetch(`${API_BASE}/workspaces/${wsId}/backup/restore`, {
+      method: 'POST', headers: { Authorization: `Bearer ${getToken()}` }, body: form,
+    });
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.error || 'Restore failed');
+    return body;
   },
 };
 
