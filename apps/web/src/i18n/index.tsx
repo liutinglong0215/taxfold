@@ -222,6 +222,8 @@ const dict = {
   'about.dataLocation': ['数据保存位置', 'Data location'],
   'about.licenseTitle': ['授权信息', 'License'],
 
+  'contact.support': ['微信售后与授权', 'WeChat support and license'],
+  'contact.donation': ['微信打赏', 'WeChat donation'],
   'license.title': ['激活授权', 'Activate your license'],
   'license.subtitle': ['记账报税与对账', 'Bookkeeping, tax and reconciliation'],
   'license.hint': ['请输入授权码。授权码由软件提供方签发，包含授权对象和到期日期。', 'Enter the license key you received. It states who it is licensed to and when it expires.'],
@@ -242,7 +244,7 @@ const dict = {
   'license.machineCode': ['本机机器码', 'Machine code'],
   'license.machineHint': ['把这个机器码发给软件提供方，获取针对这台电脑签发的授权码。', 'Send this code to the software provider to get a license key issued for this computer.'],
   'license.machineUnavailable': ['无法读取本机机器码，请联系软件提供方。', 'The machine code could not be read. Contact the software provider.'],
-  'license.contact': ['如需购买或续期授权，请联系软件提供方（QQ：892719092）', 'To buy or renew a license, contact the software provider (QQ: 892719092)'],
+  'license.contact': ['购买、续期授权或需要售后支持，请扫描下方微信二维码', 'To buy or renew a license or get support, scan the WeChat QR codes below'],
   'license.licensee': ['授权给', 'Licensed to'],
   'license.expires': ['到期日期', 'Expires'],
   'license.permanent': ['永久', 'Never'],
