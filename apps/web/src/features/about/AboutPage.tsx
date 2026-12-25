@@ -9,7 +9,6 @@ import { Card, BTN, errorMessage } from '../accounting/shared';
 import { BTN_PRIMARY } from '../accounting/shared';
 import { RefreshCw, Download } from 'lucide-react';
 import wechatSupportQr from '../../assets/wechat-support.jpg';
-import wechatDonationQr from '../../assets/wechat-donation.jpg';
 
 const buildVersion = import.meta.env.VITE_APP_VERSION || currentVersion;
 const betaBuild = isBetaVersion(buildVersion);
@@ -33,20 +32,15 @@ export function AboutPage() {
       <Card className="p-5">
         {licenseQuery.data?.valid ? <LicenseSummary status={licenseQuery.data} /> : <p className="text-sm text-gray-500">{t('license.missing')}</p>}
       </Card>
-      <Card className="p-5 mt-3">
-        <p className="text-sm text-gray-600 dark:text-gray-300">{t('license.contact')}</p>
-        <div className="mt-4 grid grid-cols-2 gap-4 max-w-md">
-          <div className="text-center">
-            <div className="h-72 flex items-center justify-center rounded-lg border border-gray-200 bg-white dark:border-gray-800">
+
+      <Card className="p-4 mt-3 max-w-md">
+        <div className="flex items-center gap-4">
+          <p className="text-xs text-gray-600 dark:text-gray-300 flex-1">{t('license.contact')}</p>
+          <div className="shrink-0 text-center">
+            <div className="h-32 w-32 flex items-center justify-center rounded-md border border-gray-200 bg-white dark:border-gray-800">
               <img src={wechatSupportQr} alt={t('contact.support')} className="max-h-full max-w-full object-contain" />
             </div>
-            <p className="mt-2 text-xs text-gray-500">{t('contact.support')}</p>
-          </div>
-          <div className="text-center">
-            <div className="h-72 flex items-center justify-center rounded-lg border border-gray-200 bg-white dark:border-gray-800">
-              <img src={wechatDonationQr} alt={t('contact.donation')} className="max-h-full max-w-full object-contain" />
-            </div>
-            <p className="mt-2 text-xs text-gray-500">{t('contact.donation')}</p>
+            <p className="mt-1.5 text-xs text-gray-500">{t('contact.support')}</p>
           </div>
         </div>
       </Card>
