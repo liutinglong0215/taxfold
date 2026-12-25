@@ -1,7 +1,7 @@
 {
   "name": "taxfold-desktop",
   "productName": "Taxfold",
-  "version": "1.5.4-beta.1",
+  "version": "1.0.0",
   "private": true,
   "description": "Taxfold desktop application",
   "author": "Taxfold",
@@ -35,7 +35,8 @@
     "publish": {
       "provider": "github",
       "owner": "liutinglong0215",
-      "repo": "taxfold"
+      "repo": "taxfold",
+      "channel": "latest"
     },
     "artifactName": "Taxfold-Setup-${version}.${ext}",
     "extraResources": [

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, Upload, Trash2 } from 'lucide-react';
+import { enhancedWorkflowEnabled } from '../../app/releaseFeatures';
 import { useAuth } from '../../app/AuthContext';
 import { useI18n } from '../../i18n';
 import { maintenance, workspaces, license } from '../../lib/api';
@@ -78,12 +79,12 @@ export function DataPage() {
       {error && <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 text-red-700 text-sm rounded-lg">{error}</div>}
       {notice && <div className="mb-4 p-3 bg-green-50 dark:bg-green-900/20 text-green-700 text-sm rounded-lg">{notice}</div>}
       <p className="mb-4 text-xs text-gray-500">{t('dat.ownerOnly')}</p>
-      <Card className="p-5 mb-4">
+      {enhancedWorkflowEnabled && <Card className="p-5 mb-4">
         <div className="flex flex-wrap gap-3">
           <button disabled={busy} onClick={() => financials('xlsx')} className={BTN}>{t('dat.exportXlsx')}</button>
           <button disabled={busy} onClick={() => financials('csv')} className={BTN}>{t('dat.exportCsv')}</button>
         </div>
-      </Card>
+      </Card>}
 
       <Card className="p-5 mb-4">
         <h2 className="text-base font-semibold mb-1">{t('dat.backup')}</h2>

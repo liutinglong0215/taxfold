@@ -1,0 +1,20 @@
+{
+  "version": "1.1.0-beta.1",
+  "platform": "windows-x64",
+  "file": "apps/desktop/release/Taxfold-Setup-1.1.0-beta.1.exe",
+  "bytes": 143614757,
+  "sha256": "9b5c3e84bc9d43629b6510d38196bb11d0f3b80832aa3b667ce079fa907b4615",
+  "sha512": "NS57F1+aIrc045ckUR6dpC+zE/jrzrV2pGASGsW1g1YE0LPHEW3Hf81mK5pmHV3hlTZLH2O13Q3BKrzruMrn4A==",
+  "update_feed": "apps/desktop/release/beta.yml",
+  "backend_sha256": "5a5ceff9df7223f6f4a82f8f10b58bc1440c11a2f551389f0ccbf49f11e41e0d",
+  "checks": [
+    "installer_product_version",
+    "packaged_application_version",
+    "desktop_scripts_match_sources",
+    "tested_backend_matches_bundle",
+    "final_frontend_matches_bundle",
+    "update_feed_size_and_checksum"
+  ],
+  "release_tag": "v1.1.0-beta.1",
+  "release_url": "https://github.com/liutinglong0215/taxfold/releases/tag/v1.1.0-beta.1"
+}

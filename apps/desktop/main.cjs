@@ -165,6 +165,7 @@ async function startBackend() {
   backend = spawn(backendExe, ['--port', String(port)], {
     env: {
       ...process.env,
+      APP_VERSION: app.getVersion(),
       TAXFOLD_DATA_DIR: dataDir,
       TAXFOLD_STATIC_DIR: webDist,
     },

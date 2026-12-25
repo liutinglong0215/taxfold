@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from './AuthContext';
 import { I18nProvider, useI18n } from '../i18n';
 import { LangSwitch } from './LangSwitch';
 import { betaUpdatesEnabled } from './updatePrefs';
+import { enhancedWorkflowEnabled } from './releaseFeatures';
 import { license, update as updateApi, workspaces } from '../lib/api';
 import { OnboardingPage } from '../features/onboarding/OnboardingPage';
 import { LicensePage } from '../features/license/LicensePage';
@@ -96,7 +97,7 @@ function Nav() {
         </div>
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
           <NavLink to="/dashboard" className={navCls}><LayoutDashboard size={16} />{t('nav.overview')}</NavLink>
-          <NavLink to="/start" className={navCls}><BookOpen size={16} />{t('start.title')}</NavLink>
+          {enhancedWorkflowEnabled && <NavLink to="/start" className={navCls}><BookOpen size={16} />{t('start.title')}</NavLink>}
           <div className="pt-3 pb-1 px-3 text-xs text-gray-400">{t('nav.sectionRecon')}</div>
           <NavLink to="/datasets" className={navCls}><Database size={16} />{t('nav.datasets')}</NavLink>
           <NavLink to="/reconciliation" className={navCls}><GitMerge size={16} />{t('nav.recon')}</NavLink>
@@ -137,7 +138,7 @@ function Nav() {
           {t('readonly.message')} <Link to="/about" className="underline whitespace-nowrap">{t('readonly.renew')}</Link>
         </div>}
         <Routes>
-          <Route path="/start" element={<OnboardingPage />} />
+          <Route path="/start" element={enhancedWorkflowEnabled ? <OnboardingPage /> : <Navigate to="/dashboard" replace />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/datasets/*" element={<DatasetsPage />} />
           <Route path="/reconciliation/*" element={<ReconciliationPage />} />

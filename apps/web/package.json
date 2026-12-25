@@ -1,11 +1,11 @@
 {
   "name": "taxfold-web",
   "private": true,
-  "version": "1.5.4-beta.1",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "test": "node --test tests/api.test.mjs",
+    "test": "node --test tests/api.test.mjs tests/updatePrefs.test.mjs tests/releaseFeatures.test.mjs",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview"

@@ -1,0 +1,80 @@
+{
+  "application_version": "1.1.0-beta.1",
+  "renderer": "Electron 38.8.6 webContents.capturePage",
+  "dataset": "isolated synthetic 2026 workspace, full-year accounting and order/bank reconciliation examples",
+  "review": "all ten pages inspected for layout, displayed data, navigation and absence of customer information",
+  "stable_workflow_check": "1.0.0 dashboard and data management rendered; enhanced workflow navigation and batch-export controls absent",
+  "pages": [
+    {
+      "page": "dashboard",
+      "file": "docs/screenshots/dashboard.png",
+      "width": 1800,
+      "height": 1140,
+      "sha256": "c3495d2396849bbeaa7863bd2aadcc3a137b79b30a201932f095d55996121b19"
+    },
+    {
+      "page": "datasets",
+      "file": "docs/screenshots/datasets.png",
+      "width": 1800,
+      "height": 1140,
+      "sha256": "5f7740aef60d0f48354fd2b0a6d7c22ad24e201cecf6d7b214be3aed87336126"
+    },
+    {
+      "page": "reconciliation",
+      "file": "docs/screenshots/reconciliation.png",
+      "width": 1800,
+      "height": 1140,
+      "sha256": "03f6579b7af316d4f5f7a56950a56381ae794daad06ae68d3ca83ac2101924e9"
+    },
+    {
+      "page": "discrepancies",
+      "file": "docs/screenshots/discrepancies.png",
+      "width": 1800,
+      "height": 1140,
+      "sha256": "4bbc5d56ed0a50b75cae96d0b9a413a21c80796b7f0742c87689fd4b7ff329a9"
+    },
+    {
+      "page": "vouchers",
+      "file": "docs/screenshots/vouchers.png",
+      "width": 1800,
+      "height": 1140,
+      "sha256": "a86f1a45c1504f4e19f61d2fdb2ede8430981987662dccc69d2b696d2a650dc0"
+    },
+    {
+      "page": "ledger",
+      "file": "docs/screenshots/ledger.png",
+      "width": 1800,
+      "height": 1140,
+      "sha256": "41f315ef4a7c3a8d3bc7eaf54fd895725219a547a50003ca6cd00319a03b4eec"
+    },
+    {
+      "page": "reports",
+      "file": "docs/screenshots/reports.png",
+      "width": 1800,
+      "height": 1140,
+      "sha256": "e0f4c638ab92ea73e8bbe819dbc311ffe55f16ee1467a9a1ec6ab7b310fdfc10"
+    },
+    {
+      "page": "tax",
+      "file": "docs/screenshots/tax.png",
+      "width": 1800,
+      "height": 1140,
+      "sha256": "035e1934fc578bce5d3021e8c5972f1b84d861fbafb5dee2c7778a7b0a4c5706"
+    },
+    {
+      "page": "getting-started",
+      "file": "docs/screenshots/getting-started.png",
+      "width": 1800,
+      "height": 1140,
+      "sha256": "983608e5c66e72525a60978728907a9ba04a49f8d053645fad72e5471e09e69a"
+    },
+    {
+      "page": "data-management",
+      "file": "docs/screenshots/data-management.png",
+      "width": 1800,
+      "height": 1140,
+      "sha256": "99b75788c6361ba2d6ba909ba992dba4c5106518b842673abd1066e0366c12c1"
+    }
+  ],
+  "limits": "native installer dialogs and a complete installed-application upgrade have not been manually verified"
+}
