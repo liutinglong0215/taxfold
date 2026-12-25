@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useI18n, type TKey } from '../../i18n';
 import { releases, currentVersion, type Release } from '../../app/releaseNotes';
 import { auth, license, update as updateApi } from '../../lib/api';
@@ -119,13 +119,14 @@ function UpdateCard() {
   const updater = (window as any).taxfoldUpdate as
     | { downloadAndInstall: () => Promise<{ started: boolean; error?: string }>; onProgress: (cb: (e: any) => void) => () => void }
     | undefined;
-  const { data, refetch } = useQuery({
-    queryKey: ['update-check'], queryFn: updateApi.check, retry: false, refetchOnWindowFocus: false,
+  const qc = useQueryClient();
+  const { data } = useQuery({
+    queryKey: ['update-check'], queryFn: () => updateApi.check(), retry: false, refetchOnWindowFocus: false,
     staleTime: 6 * 60 * 60 * 1000, refetchInterval: 6 * 60 * 60 * 1000,
   });
   const checkNow = async () => {
     setChecking(true);
-    try { await refetch(); } catch {} finally { setChecking(false); }
+    try { qc.setQueryData(['update-check'], await updateApi.check(true)); } catch {} finally { setChecking(false); }
   };
   const install = async () => {
     if (!data?.has_update) return;

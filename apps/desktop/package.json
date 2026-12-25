@@ -1,7 +1,7 @@
 {
   "name": "taxfold-desktop",
   "productName": "Taxfold",
-  "version": "1.5.2",
+  "version": "1.5.3",
   "private": true,
   "description": "Taxfold desktop application",
   "author": "Taxfold",
@@ -28,7 +28,8 @@
     },
     "files": [
     "main.cjs",
-    "preload.cjs"
+    "preload.cjs",
+    "update-download.cjs"
     ],
   "publish": {
     "provider": "github",

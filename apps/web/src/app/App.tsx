@@ -49,7 +49,7 @@ function Nav() {
   const navigate = useNavigate();
   // Checked once when the app opens and then every 6 hours; only reports, never downloads.
   const updateQuery = useQuery({
-    queryKey: ['update-check'], queryFn: updateApi.check, retry: false, refetchOnWindowFocus: false,
+    queryKey: ['update-check'], queryFn: () => updateApi.check(), retry: false, refetchOnWindowFocus: false,
     staleTime: 6 * 60 * 60 * 1000, refetchInterval: 6 * 60 * 60 * 1000,
   });
   const licenseQuery = useQuery({

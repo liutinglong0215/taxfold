@@ -4,6 +4,7 @@ const { spawn } = require('child_process');
 const fs = require('fs');
 const net = require('net');
 const path = require('path');
+const { downloadUpdate } = require('./update-download.cjs');
 
 const BACKEND_START_TIMEOUT_MS = 60000;
 // The backend is built with PyInstaller; its name differs per platform.
@@ -136,10 +137,9 @@ function setupAutoUpdater(win) {
     setTimeout(() => autoUpdater.quitAndInstall(true, true), 800);
   });
   autoUpdater.on('error', (e) => send('update:progress', { error: String(e && e.message ? e.message : e) }));
-  ipcMain.handle('update:download', () => {
+  ipcMain.handle('update:download', async () => {
     try {
-      autoUpdater.setFeedURL({ provider: 'github', owner: 'liutinglong0215', repo: 'taxfold' });
-      return autoUpdater.downloadUpdate().then(() => ({ started: true }));
+      return await downloadUpdate(autoUpdater);
     } catch (e) {
       return { started: false, error: String(e && e.message ? e.message : e) };
     }

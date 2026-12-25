@@ -350,7 +350,7 @@ export type UpdateCheck = {
 };
 
 export const update = {
-  check: () => request<UpdateCheck>('/update/check'),
+  check: (force?: boolean) => request<UpdateCheck>(force === true ? '/update/check?force=1' : '/update/check'),
 };
 
 // ── License ───────────────────────────────────────────────────────────────────
