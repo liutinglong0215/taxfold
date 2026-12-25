@@ -1,0 +1,55 @@
+{
+  "name": "taxfold-desktop",
+  "productName": "Taxfold",
+  "version": "1.4.2",
+  "private": true,
+  "description": "Taxfold desktop application",
+  "author": "Taxfold",
+  "main": "main.cjs",
+  "scripts": {
+    "build:backend": "node scripts/build-backend.cjs",
+    "build:web": "node scripts/build-web.cjs",
+    "build": "npm run build:backend && npm run build:web",
+    "start": "electron .",
+    "dist": "npm run build && electron-builder",
+    "dist:win": "npm run build && electron-builder --win",
+    "dist:mac": "npm run build && electron-builder --mac",
+    "dist:dir": "npm run build && electron-builder --dir"
+  },
+  "devDependencies": {
+    "electron": "^38.2.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.recondesk.desktop",
+    "productName": "Taxfold",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs"
+    ],
+    "extraResources": [
+      { "from": "backend-dist/TaxfoldAPI", "to": "backend/TaxfoldAPI" },
+      { "from": "../web/dist", "to": "web-dist" }
+    ],
+    "win": {
+      "target": ["nsis"],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "include": "build/installer.nsh"
+    },
+    "mac": {
+      "target": ["dmg", "zip"],
+      "icon": "build/icon.png",
+      "category": "public.app-category.finance",
+      "identity": "-",
+      "extraResources": [
+        { "from": "build/icon.png", "to": "icon.png" }
+      ]
+    }
+  }
+}

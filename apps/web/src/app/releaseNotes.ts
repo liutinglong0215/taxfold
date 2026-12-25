@@ -1,0 +1,82 @@
+export type ReleaseNote = { zh: string; en: string };
+export type Release = { version: string; date: string; changes: ReleaseNote[] };
+
+// 新版本发布时在这里最上面加一条，并把 apps/desktop/package.json 的 version 改成相同的版本号。
+export const releases: Release[] = [
+  {
+    version: '1.4.2',
+    date: '2026-12-25',
+    changes: [
+      { zh: '修复：勾选“记住账号”“记住密码”后，重新打开软件没有记住的问题。深色模式、语言等设置同样会在重新打开后保留', en: 'Fixed: "Remember account" and "Remember password" were not applied after reopening the app. Dark mode, language and other settings now also survive a restart' },
+    ],
+  },
+  {
+    version: '1.4.1',
+    date: '2026-12-25',
+    changes: [
+      { zh: '授权码支持绑定电脑：激活页面和“关于”页显示本机机器码，授权码只能在签发时指定的电脑上使用', en: 'License keys can be bound to one computer: the activation page and the About page show the machine code, and a key only works on the computer it was issued for' },
+      { zh: '新增“忘记密码”：可以用密码重置码或授权码在本机重置密码；两者都丢失时，可由软件提供方签发密码重置码', en: 'Added "Forgot password": reset the password on this computer with a reset code or a license key, or with a reset key issued by the software provider if both are lost' },
+      { zh: '注册后会显示密码重置码，在“关于”页可以随时查看', en: 'Registration shows a password reset code, which can also be viewed on the About page' },
+      { zh: '登录页可以记住账号和密码', en: 'The sign-in page can remember the account and password' },
+    ],
+  },
+  {
+    version: '1.4.0',
+    date: '2026-12-24',
+    changes: [
+      { zh: '税费计算支持自定义导出模板：用 Excel 做好版式，在格子里写占位符（例如 {{tax}} 表示应纳税额），导出时按模板填入数据', en: 'Tax exports can follow your own Excel template: design the layout, put placeholders in the cells ({{tax}} for tax due) and the export fills it in' },
+      { zh: '导出模板可以设置数字显示格式、按凭证条数自动重复取数明细行、在金额为 0 时隐藏所在行；可以保存多个模板，导出时选择', en: 'Templates can format numbers, repeat a row once per source voucher and hide rows whose amount is zero; save several and pick one when exporting' },
+      { zh: '提供示例模板和占位符说明，可以下载后照着修改', en: 'A sample template with a placeholder reference is available to download and adapt' },
+    ],
+  },
+  {
+    version: '1.3.0',
+    date: '2026-12-24',
+    changes: [
+      { zh: '总览页新增经营概况：按本月、本季或本年显示营业收入、净利润、退款和应缴税费，数据来自记账凭证，与利润表的口径一致', en: 'The overview now shows a business summary for the month, quarter or year: revenue, net profit, refunds and tax due, taken from vouchers using the same basis as the income statement' },
+      { zh: '总览页显示近 6 个月的收入和净利润走势、各项费用及其占收入的比例', en: 'The overview shows a 6-month revenue and profit trend and each expense with its share of revenue' },
+      { zh: '总览页显示银行存款、库存现金、应收账款、应付账款的余额和本期凭证数', en: 'The overview shows bank, cash, receivable and payable balances and the number of vouchers in the period' },
+    ],
+  },
+  {
+    version: '1.2.1',
+    date: '2026-12-24',
+    changes: [
+      { zh: '新增 7 天试用：首次使用起可试用 7 天，试用结束后需要输入授权码；删除数据或重装软件不会重新计算试用期', en: 'Added a 7-day trial: the app can be tried for 7 days from first use, after which a license key is required; deleting data or reinstalling does not restart the trial' },
+      { zh: '试用期内可以在“关于”页直接输入授权码转为正式版', en: 'A license key can be entered on the About page during the trial to switch to the full version' },
+      { zh: '“关于”页显示软件提供方的联系方式', en: 'The About page shows how to contact the software provider' },
+    ],
+  },
+  {
+    version: '1.2.0',
+    date: '2026-12-24',
+    changes: [
+      { zh: '软件更名为 Taxfold，原有数据、登录状态和设置会自动沿用', en: 'Renamed the app to Taxfold; existing data, sign-in and settings carry over automatically' },
+      { zh: '新增授权激活：输入授权码后才能使用，授权码包含授权对象和到期日期', en: 'Added license activation: a license key is required and carries the licensee and expiry date' },
+      { zh: '工程支持在 macOS 上打包', en: 'The project can now be packaged on macOS' },
+    ],
+  },
+  {
+    version: '1.1.0',
+    date: '2026-12-24',
+    changes: [
+      { zh: '新增记账报税：会计科目、记账凭证、账簿、利润表和资产负债表', en: 'Added bookkeeping: chart of accounts, vouchers, ledger, income statement and balance sheet' },
+      { zh: '记账凭证支持用 CSV、Excel 批量导入，系统自动检查借贷是否平衡', en: 'Vouchers can be imported from CSV or Excel, with automatic debit and credit balance checks' },
+      { zh: '新增税费计算：税费规则可以自定义，内置 5 套模板，并可导出申报 Excel', en: 'Added tax calculation with customizable rules, 5 built-in templates and Excel export' },
+      { zh: '数据集页面可以直接预览导入的表格数据', en: 'Imported tables can be previewed on the Datasets page' },
+      { zh: '安装包支持升级安装并保留数据；重复安装时会提示覆盖安装或卸载', en: 'The installer upgrades in place and keeps data; reinstalling offers repair or uninstall' },
+      { zh: '新增“关于与更新记录”页面，可以查看功能介绍和版本更新内容', en: 'Added the About page with a feature overview and release notes' },
+    ],
+  },
+  {
+    version: '1.0.0',
+    date: '2026-12-23',
+    changes: [
+      { zh: '首个桌面版本：数据导入、数据对账、差异审查和总览看板', en: 'First desktop release: data import, reconciliation, discrepancy review and dashboard' },
+      { zh: '界面支持中英文切换，默认中文', en: 'Chinese and English interface, Chinese by default' },
+      { zh: '可以完全离线运行，数据保存在本机', en: 'Runs fully offline; data stays on this computer' },
+    ],
+  },
+];
+
+export const currentVersion = releases[0].version;

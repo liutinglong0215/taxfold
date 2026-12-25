@@ -1,0 +1,235 @@
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Plus, Upload, Download, Trash2 } from 'lucide-react';
+import { useAuth } from '../../app/AuthContext';
+import { useI18n } from '../../i18n';
+import { accounting, type Account, type Voucher } from '../../lib/api';
+import { Modal, Card, INPUT, BTN, BTN_PRIMARY, TH, TD, num, money, errorMessage, today } from './shared';
+
+type DraftLine = { account_code: string; debit: string; credit: string; summary: string };
+const emptyLine = (): DraftLine => ({ account_code: '', debit: '', credit: '', summary: '' });
+
+const TEMPLATE = '凭证日期,凭证号,摘要,科目代码,借方金额,贷方金额\n2026-01-10,记-202601-01,示例：销售收款,1002,1130,\n2026-01-10,记-202601-01,示例：销售收款,5001,,1000\n2026-01-10,记-202601-01,示例：销售收款,22210102,,130\n';
+
+export function VouchersPage() {
+  const { workspace } = useAuth();
+  const { t, tf } = useI18n();
+  const qc = useQueryClient();
+  const wsId = workspace!.id;
+  const [range, setRange] = useState({ start: '', end: '' });
+  const [page, setPage] = useState(1);
+  const [showNew, setShowNew] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  const { data, isLoading, refetch } = useQuery({
+    queryKey: ['vouchers', wsId, range, page],
+    queryFn: () => accounting.listVouchers(wsId, { ...range, page }),
+  });
+  const { data: accounts } = useQuery({ queryKey: ['accounts', wsId], queryFn: () => accounting.listAccounts(wsId) });
+
+  const remove = useMutation({
+    mutationFn: (id: string) => accounting.deleteVoucher(wsId, id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['vouchers', wsId] }),
+    onError: (e: Error) => setError(e.message),
+  });
+
+  const importFile = async (file: File) => {
+    setError(''); setNotice('');
+    try {
+      const res = await accounting.importVouchers(wsId, file);
+      setNotice(tf('vou.importResult', { created: res.created, skipped: res.skipped })
+        + (res.errors.length ? '：' + res.errors.map(e => `${t('acc.no')} ${e.row}: ${e.error}`).join('；') : ''));
+      await refetch();
+    } catch (e) {
+      setError(errorMessage(e, 'Import failed'));
+    }
+  };
+
+  const downloadTemplate = () => {
+    const blob = new Blob(['\ufeff' + TEMPLATE], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'vouchers-template.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  return (
+    <div className="p-8 max-w-5xl">
+      <div className="flex items-center justify-between mb-6 gap-4 flex-wrap">
+        <div>
+          <h1 className="text-xl font-bold">{t('vou.title')}</h1>
+          <p className="text-sm text-gray-500 mt-1">{t('vou.subtitle')}</p>
+        </div>
+        <div className="flex gap-2">
+          <label className={`${BTN} flex items-center gap-2 cursor-pointer`}>
+            <Upload size={16} />{t('vou.import')}
+            <input type="file" accept=".csv,.xlsx,.xls" className="hidden"
+              onChange={e => { const f = e.target.files?.[0]; if (f) importFile(f); e.target.value = ''; }} />
+          </label>
+          <button onClick={downloadTemplate} className={`${BTN} flex items-center gap-2`}><Download size={16} />{t('vou.template')}</button>
+          <button onClick={() => setShowNew(true)} className={`${BTN_PRIMARY} flex items-center gap-2`}><Plus size={16} />{t('vou.new')}</button>
+        </div>
+      </div>
+
+      {error && <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 text-red-700 text-sm rounded-lg">{error}</div>}
+      {notice && <div className="mb-4 p-3 bg-green-50 dark:bg-green-900/20 text-green-700 text-sm rounded-lg">{notice}</div>}
+
+      <Card className="p-4 mb-4">
+        <div className="flex flex-wrap items-end gap-3">
+          <div>
+            <label className="block text-xs text-gray-500 mb-1">{t('led.from')}</label>
+            <input type="date" value={range.start} onChange={e => { setRange(r => ({ ...r, start: e.target.value })); setPage(1); }} className={INPUT} />
+          </div>
+          <div>
+            <label className="block text-xs text-gray-500 mb-1">{t('led.to')}</label>
+            <input type="date" value={range.end} onChange={e => { setRange(r => ({ ...r, end: e.target.value })); setPage(1); }} className={INPUT} />
+          </div>
+        </div>
+        <p className="text-xs text-gray-400 mt-3">{t('vou.importHint')}</p>
+      </Card>
+
+      {isLoading && <div className="text-gray-400">{t('common.loading')}</div>}
+
+      {data?.items?.map((v: Voucher) => (
+        <Card key={v.id} className="mb-3 overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-800">
+            <div className="text-sm">
+              <span className="font-medium">{v.voucher_no}</span>
+              <span className="text-gray-500 ml-3">{v.voucher_date}</span>
+              <span className="ml-3">{v.summary}</span>
+            </div>
+            <button onClick={() => { if (confirm(t('vou.deleteConfirm'))) remove.mutate(v.id); }}
+              className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 rounded text-red-500" title={t('acc.delete')}>
+              <Trash2 size={14} />
+            </button>
+          </div>
+          <table className="w-full text-sm">
+            <thead className="text-gray-500">
+              <tr><th className={TH}>{t('acc.summary')}</th><th className={TH}>{t('acc.account')}</th><th className={`${TH} text-right`}>{t('acc.debit')}</th><th className={`${TH} text-right`}>{t('acc.credit')}</th></tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+              {v.lines.map(l => (
+                <tr key={l.id}>
+                  <td className={TD}>{l.summary}</td>
+                  <td className={TD}><span className="font-mono text-xs text-gray-500 mr-2">{l.account_code}</span>{l.account_name}</td>
+                  <td className={`${TD} text-right font-mono`}>{num(l.debit) ? money(l.debit) : ''}</td>
+                  <td className={`${TD} text-right font-mono`}>{num(l.credit) ? money(l.credit) : ''}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Card>
+      ))}
+
+      {data?.total === 0 && (
+        <div className="text-center py-16 text-gray-400">
+          <p className="font-medium">{t('vou.empty')}</p>
+          <p className="text-sm mt-1">{t('vou.emptyHint')}</p>
+        </div>
+      )}
+
+      {data && data.pages > 1 && (
+        <div className="flex items-center justify-end gap-2 text-sm text-gray-500 mt-4">
+          <button className={BTN} disabled={page <= 1} onClick={() => setPage(p => p - 1)}>{t('disc.prev')}</button>
+          <span>{tf('disc.page', { page, pages: data.pages })}</span>
+          <button className={BTN} disabled={page >= data.pages} onClick={() => setPage(p => p + 1)}>{t('disc.next')}</button>
+        </div>
+      )}
+
+      {showNew && (
+        <VoucherForm accounts={accounts || []} onClose={() => setShowNew(false)}
+          onSaved={() => { setShowNew(false); setNotice(t('vou.saved')); setError(''); qc.invalidateQueries({ queryKey: ['vouchers', wsId] }); }}
+          onError={msg => setError(msg)} />
+      )}
+    </div>
+  );
+}
+
+function VoucherForm({ accounts, onClose, onSaved, onError }: {
+  accounts: Account[]; onClose: () => void; onSaved: () => void; onError: (msg: string) => void;
+}) {
+  const { workspace } = useAuth();
+  const { t } = useI18n();
+  const [date, setDate] = useState(today());
+  const [summary, setSummary] = useState('');
+  const [lines, setLines] = useState<DraftLine[]>([{ ...emptyLine() }, { ...emptyLine() }]);
+  const [saving, setSaving] = useState(false);
+
+  const update = (i: number, patch: Partial<DraftLine>) => setLines(ls => ls.map((l, idx) => (idx === i ? { ...l, ...patch } : l)));
+  const totalDebit = lines.reduce((s, l) => s + num(l.debit), 0);
+  const totalCredit = lines.reduce((s, l) => s + num(l.credit), 0);
+  const balanced = Math.abs(totalDebit - totalCredit) < 0.005 && totalDebit > 0;
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      await accounting.createVoucher(workspace!.id, {
+        voucher_date: date, summary,
+        lines: lines.filter(l => l.account_code).map(l => ({ ...l, debit: num(l.debit), credit: num(l.credit) })),
+      });
+      onSaved();
+    } catch (e) {
+      onError(errorMessage(e, 'Save failed'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Modal title={t('vou.new')} onClose={onClose} wide>
+      <div className="grid grid-cols-2 gap-3 mb-4">
+        <div>
+          <label className="block text-xs text-gray-500 mb-1">{t('acc.date')}</label>
+          <input type="date" value={date} onChange={e => setDate(e.target.value)} className={INPUT} />
+        </div>
+        <div>
+          <label className="block text-xs text-gray-500 mb-1">{t('acc.summary')}</label>
+          <input value={summary} onChange={e => setSummary(e.target.value)} className={INPUT} />
+        </div>
+      </div>
+
+      <table className="w-full text-sm mb-2">
+        <thead className="text-gray-500">
+          <tr><th className={TH}>{t('acc.account')}</th><th className={TH}>{t('acc.summary')}</th><th className={`${TH} text-right`}>{t('acc.debit')}</th><th className={`${TH} text-right`}>{t('acc.credit')}</th><th className={TH}></th></tr>
+        </thead>
+        <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+          {lines.map((l, i) => (
+            <tr key={i}>
+              <td className={TD}>
+                <select value={l.account_code} onChange={e => update(i, { account_code: e.target.value })} className={INPUT}>
+                  <option value="">—</option>
+                  {[...accounts].sort((a, b) => a.code.localeCompare(b.code)).filter(a => a.is_active).map(a => (
+                    <option key={a.id} value={a.code}>{a.code} {a.name}</option>
+                  ))}
+                </select>
+              </td>
+              <td className={TD}><input value={l.summary} onChange={e => update(i, { summary: e.target.value })} className={INPUT} placeholder={summary} /></td>
+              <td className={TD}><input inputMode="decimal" value={l.debit} onChange={e => update(i, { debit: e.target.value })} className={INPUT} /></td>
+              <td className={TD}><input inputMode="decimal" value={l.credit} onChange={e => update(i, { credit: e.target.value })} className={INPUT} /></td>
+              <td className={TD}>
+                <button onClick={() => setLines(ls => ls.length > 2 ? ls.filter((_, idx) => idx !== i) : ls)} className="text-xs text-gray-400 hover:text-red-500">{t('acc.removeLine')}</button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <button onClick={() => setLines(ls => [...ls, emptyLine()])} className="text-sm text-blue-600">{t('acc.addLine')}</button>
+        <div className="text-sm">
+          <span className="mr-4">{t('vou.totalDebit')} <strong className="font-mono">{money(totalDebit)}</strong></span>
+          <span className="mr-4">{t('vou.totalCredit')} <strong className="font-mono">{money(totalCredit)}</strong></span>
+          <span className={balanced ? 'text-green-600' : 'text-red-600'}>{balanced ? t('vou.balanced') : t('vou.unbalanced')}</span>
+        </div>
+      </div>
+      <p className="text-xs text-gray-400 mt-2">{t('vou.lines')}</p>
+
+      <div className="flex justify-end gap-2 mt-5">
+        <button onClick={onClose} className={BTN}>{t('acc.cancel2')}</button>
+        <button onClick={save} disabled={!balanced || !summary || saving} className={BTN_PRIMARY}>{t('acc.save')}</button>
+      </div>
+    </Modal>
+  );
+}

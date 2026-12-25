@@ -1,0 +1,136 @@
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Plus } from 'lucide-react';
+import { useAuth } from '../../app/AuthContext';
+import { useI18n, type TKey } from '../../i18n';
+import { accounting } from '../../lib/api';
+import { Card, INPUT, BTN_PRIMARY, TH, TD, num, today, monthStart } from './shared';
+
+const CATEGORIES = ['asset', 'liability', 'equity', 'income', 'expense'];
+const catKey = (c: string) => `cat.${c}` as TKey;
+
+export function LedgerPage() {
+  const { workspace } = useAuth();
+  const { t } = useI18n();
+  const qc = useQueryClient();
+  const wsId = workspace!.id;
+  const [range, setRange] = useState({ start: monthStart(), end: today() });
+  const [detailId, setDetailId] = useState<string | null>(null);
+  const [newAccount, setNewAccount] = useState({ code: '', name: '', category: 'expense' });
+  const [error, setError] = useState('');
+
+  const { data: ledger } = useQuery({ queryKey: ['ledger', wsId, range], queryFn: () => accounting.ledger(wsId, range) });
+  const { data: detail } = useQuery({
+    queryKey: ['ledger-detail', wsId, range, detailId], queryFn: () => accounting.ledger(wsId, { ...range, account_id: detailId! }), enabled: !!detailId,
+  });
+  const { data: accounts } = useQuery({ queryKey: ['accounts', wsId], queryFn: () => accounting.listAccounts(wsId) });
+
+  const add = useMutation({
+    mutationFn: () => accounting.createAccount(wsId, newAccount),
+    onSuccess: () => { setNewAccount({ code: '', name: '', category: 'expense' }); setError(''); qc.invalidateQueries({ queryKey: ['accounts', wsId] }); },
+    onError: (e: Error) => setError(e.message),
+  });
+
+  const detailName = accounts?.find(a => a.id === detailId);
+
+  return (
+    <div className="p-8 max-w-5xl">
+      <div className="mb-6">
+        <h1 className="text-xl font-bold">{t('led.title')}</h1>
+        <p className="text-sm text-gray-500 mt-1">{t('led.subtitle')}</p>
+      </div>
+      {error && <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 text-red-700 text-sm rounded-lg">{error}</div>}
+
+      <Card className="p-4 mb-4">
+        <div className="flex flex-wrap items-end gap-3">
+          <div>
+            <label className="block text-xs text-gray-500 mb-1">{t('led.from')}</label>
+            <input type="date" value={range.start} onChange={e => setRange(r => ({ ...r, start: e.target.value }))} className={INPUT} />
+          </div>
+          <div>
+            <label className="block text-xs text-gray-500 mb-1">{t('led.to')}</label>
+            <input type="date" value={range.end} onChange={e => setRange(r => ({ ...r, end: e.target.value }))} className={INPUT} />
+          </div>
+        </div>
+      </Card>
+
+      {detailId ? (
+        <Card className="overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-800">
+            <h2 className="text-sm font-semibold">{t('led.detailTitle')}：{detailName?.code} {detailName?.name}</h2>
+            <button onClick={() => setDetailId(null)} className="text-sm text-blue-600">{t('led.back')}</button>
+          </div>
+          <table className="w-full text-sm">
+            <thead className="text-gray-500 border-b border-gray-100 dark:border-gray-800">
+              <tr><th className={TH}>{t('acc.date')}</th><th className={TH}>{t('acc.no')}</th><th className={TH}>{t('acc.summary')}</th><th className={`${TH} text-right`}>{t('acc.debit')}</th><th className={`${TH} text-right`}>{t('acc.credit')}</th></tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+              {detail?.items?.map((l: any) => (
+                <tr key={l.line_id}>
+                  <td className={TD}>{l.voucher_date}</td><td className={TD}>{l.voucher_no}</td><td className={TD}>{l.summary}</td>
+                  <td className={`${TD} text-right font-mono`}>{num(l.debit) ? l.debit : ''}</td>
+                  <td className={`${TD} text-right font-mono`}>{num(l.credit) ? l.credit : ''}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {detail?.items?.length === 0 && <p className="p-6 text-center text-gray-400 text-sm">{t('led.empty')}</p>}
+        </Card>
+      ) : (
+        <Card className="overflow-hidden">
+          <table className="w-full text-sm">
+            <thead className="border-b border-gray-100 dark:border-gray-800 text-gray-500">
+              <tr>
+                <th className={TH}>{t('acc.code')}</th><th className={TH}>{t('acc.name')}</th><th className={TH}>{t('acc.category')}</th>
+                <th className={`${TH} text-right`}>{t('led.opening')}</th><th className={`${TH} text-right`}>{t('led.periodDebit')}</th>
+                <th className={`${TH} text-right`}>{t('led.periodCredit')}</th><th className={`${TH} text-right`}>{t('led.closing')}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+              {ledger?.items?.map((r: any) => (
+                <tr key={r.account_id} onClick={() => setDetailId(r.account_id)} className="cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-800/50">
+                  <td className={TD}><span className="font-mono text-xs">{r.account_code}</span></td>
+                  <td className={TD}>{r.account_name}</td>
+                  <td className={`${TD} text-gray-500`}>{t(catKey(r.category))}</td>
+                  <td className={`${TD} text-right font-mono`}>{r.opening}</td>
+                  <td className={`${TD} text-right font-mono`}>{r.debit}</td>
+                  <td className={`${TD} text-right font-mono`}>{r.credit}</td>
+                  <td className={`${TD} text-right font-mono font-medium`}>{r.closing}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {ledger?.items?.length === 0 && <p className="p-6 text-center text-gray-400 text-sm">{t('led.empty')}</p>}
+        </Card>
+      )}
+
+      <h2 className="text-base font-semibold mt-8 mb-3">{t('led.accountsTitle')}</h2>
+      <div className="flex flex-wrap items-end gap-3 mb-4">
+        <div><label className="block text-xs text-gray-500 mb-1">{t('acc.code')}</label>
+          <input value={newAccount.code} onChange={e => setNewAccount(a => ({ ...a, code: e.target.value }))} className={INPUT} placeholder="6601" /></div>
+        <div><label className="block text-xs text-gray-500 mb-1">{t('acc.name')}</label>
+          <input value={newAccount.name} onChange={e => setNewAccount(a => ({ ...a, name: e.target.value }))} className={INPUT} /></div>
+        <div><label className="block text-xs text-gray-500 mb-1">{t('acc.category')}</label>
+          <select value={newAccount.category} onChange={e => setNewAccount(a => ({ ...a, category: e.target.value }))} className={INPUT}>
+            {CATEGORIES.map(c => <option key={c} value={c}>{t(catKey(c))}</option>)}
+          </select></div>
+        <button onClick={() => add.mutate()} disabled={!newAccount.code || !newAccount.name || add.isPending} className={`${BTN_PRIMARY} flex items-center gap-2`}>
+          <Plus size={16} />{t('led.addAccount')}
+        </button>
+      </div>
+
+      {CATEGORIES.map(c => (
+        <div key={c} className="mb-4">
+          <h3 className="text-sm font-medium text-gray-500 mb-1">{t(catKey(c))}</h3>
+          <div className="flex flex-wrap gap-2">
+            {accounts?.filter(a => a.category === c).sort((a, b) => a.code.localeCompare(b.code)).map(a => (
+              <span key={a.id} className="px-2 py-1 rounded-lg bg-gray-100 dark:bg-gray-800 text-xs">
+                <span className="font-mono text-gray-500 mr-2">{a.code}</span>{a.name}
+              </span>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
