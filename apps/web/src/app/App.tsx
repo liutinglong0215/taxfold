@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-quer
 import { AuthProvider, useAuth } from './AuthContext';
 import { I18nProvider, useI18n } from '../i18n';
 import { LangSwitch } from './LangSwitch';
+import { betaUpdatesEnabled } from './updatePrefs';
 import { license, update as updateApi } from '../lib/api';
 import { LicensePage } from '../features/license/LicensePage';
 import { LoginPage } from '../features/auth/LoginPage';
@@ -49,7 +50,7 @@ function Nav() {
   const navigate = useNavigate();
   // Checked once when the app opens and then every 6 hours; only reports, never downloads.
   const updateQuery = useQuery({
-    queryKey: ['update-check'], queryFn: () => updateApi.check(), retry: false, refetchOnWindowFocus: false,
+    queryKey: ['update-check'], queryFn: () => updateApi.check(false, betaUpdatesEnabled()), retry: false, refetchOnWindowFocus: false,
     staleTime: 6 * 60 * 60 * 1000, refetchInterval: 6 * 60 * 60 * 1000,
   });
   const licenseQuery = useQuery({

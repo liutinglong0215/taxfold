@@ -334,6 +334,7 @@ const dict = {
   'upd.installFailed': ['下载或安装没有完成：{msg}', 'The update did not finish: {msg}'],
   'upd.notes': ['更新内容', 'What\'s new'],
   'upd.failed': ['暂时无法连接 GitHub，请稍后再试，或手动打开 Releases 页面查看。', 'GitHub could not be reached. Try again later or open the Releases page.'],
+  'upd.beta': ['接受测试版（Beta）', 'Accept beta versions'],
   'upd.autoHint': ['软件启动时会检查一次，之后每 6 小时自动检查。发现新版本会提示，点击按钮后自动下载并重启安装。', 'Checked when the app starts and then every 6 hours. When a new version is found, one click downloads it and restarts into the installer.'],
   'nav.invoices': ['发票台账', 'Invoices'],
   'nav.data': ['数据管理', 'Data'],

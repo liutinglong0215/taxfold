@@ -350,7 +350,13 @@ export type UpdateCheck = {
 };
 
 export const update = {
-  check: (force?: boolean) => request<UpdateCheck>(force === true ? '/update/check?force=1' : '/update/check'),
+  check: (force?: boolean, beta?: boolean) => {
+    const params = new URLSearchParams();
+    if (force === true) params.set('force', '1');
+    if (beta === true) params.set('beta', '1');
+    const qs = params.toString();
+    return request<UpdateCheck>('/update/check' + (qs ? '?' + qs : ''));
+  },
 };
 
 // ── License ───────────────────────────────────────────────────────────────────

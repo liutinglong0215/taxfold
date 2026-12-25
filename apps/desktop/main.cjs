@@ -137,9 +137,9 @@ function setupAutoUpdater(win) {
     setTimeout(() => autoUpdater.quitAndInstall(true, true), 800);
   });
   autoUpdater.on('error', (e) => send('update:progress', { error: String(e && e.message ? e.message : e) }));
-  ipcMain.handle('update:download', async () => {
+  ipcMain.handle('update:download', async (_event, opts) => {
     try {
-      return await downloadUpdate(autoUpdater);
+      return await downloadUpdate(autoUpdater, Boolean(opts && opts.beta));
     } catch (e) {
       return { started: false, error: String(e && e.message ? e.message : e) };
     }

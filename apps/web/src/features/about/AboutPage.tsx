@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useI18n, type TKey } from '../../i18n';
 import { releases, currentVersion, type Release } from '../../app/releaseNotes';
+import { betaUpdatesEnabled, setBetaUpdatesEnabled } from '../../app/updatePrefs';
 import { auth, license, update as updateApi } from '../../lib/api';
 import { LicenseSummary } from '../license/LicensePage';
 import { Card, BTN, errorMessage } from '../accounting/shared';
@@ -115,18 +116,23 @@ export function WhatsNewDialog({ release, onClose }: { release: Release; onClose
 function UpdateCard() {
   const { t, tf } = useI18n();
   const [checking, setChecking] = useState(false);
+  const [beta, setBeta] = useState(betaUpdatesEnabled);
   const [progress, setProgress] = useState<{ percent: number; ready?: boolean; error?: string } | null>(null);
   const updater = (window as any).taxfoldUpdate as
-    | { downloadAndInstall: () => Promise<{ started: boolean; error?: string }>; onProgress: (cb: (e: any) => void) => () => void }
+    | { downloadAndInstall: (beta: boolean) => Promise<{ started: boolean; error?: string }>; onProgress: (cb: (e: any) => void) => () => void }
     | undefined;
   const qc = useQueryClient();
   const { data } = useQuery({
-    queryKey: ['update-check'], queryFn: () => updateApi.check(), retry: false, refetchOnWindowFocus: false,
+    queryKey: ['update-check'], queryFn: () => updateApi.check(false, beta), retry: false, refetchOnWindowFocus: false,
     staleTime: 6 * 60 * 60 * 1000, refetchInterval: 6 * 60 * 60 * 1000,
   });
   const checkNow = async () => {
     setChecking(true);
-    try { qc.setQueryData(['update-check'], await updateApi.check(true)); } catch {} finally { setChecking(false); }
+    try { qc.setQueryData(['update-check'], await updateApi.check(true, beta)); } catch {} finally { setChecking(false); }
+  };
+  const toggleBeta = async (checked: boolean) => {
+    setBeta(checked); setBetaUpdatesEnabled(checked); setChecking(true);
+    try { qc.setQueryData(['update-check'], await updateApi.check(true, checked)); } catch {} finally { setChecking(false); }
   };
   const install = async () => {
     if (!data?.has_update) return;
@@ -138,7 +144,7 @@ function UpdateCard() {
     const off = updater.onProgress(setProgress);
     setProgress({ percent: 0 });
     try {
-      const r = await updater.downloadAndInstall();
+      const r = await updater.downloadAndInstall(beta);
       if (!r.started) { setProgress({ percent: 0, error: r.error }); off(); }
       // On success the main process restarts the app into the installer; no further action here.
     } catch (e) {
@@ -156,6 +162,7 @@ function UpdateCard() {
         </button>
       </div>
       <p className="text-xs text-gray-500 mt-1 mb-3">{t('upd.autoHint')}</p>
+      <label className='flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 mb-3'><input type='checkbox' checked={beta} onChange={e => toggleBeta(e.target.checked)} /><span>{t('upd.beta')}</span></label>
       {data && !data.ok && <p className="text-sm text-red-600 mb-2">{t('upd.failed')}</p>}
       {data?.ok && (
         <div className={`text-sm rounded-lg p-3 mb-3 ${data.has_update ? 'bg-amber-50 text-amber-800 dark:bg-amber-900/20 dark:text-amber-200' : 'bg-green-50 text-green-800 dark:bg-green-900/20 dark:text-green-200'}`}>
