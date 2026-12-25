@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useI18n, type TKey } from '../../i18n';
-import { releases, currentVersion, type Release } from '../../app/releaseNotes';
+import { releases, currentVersion, type Release, isBetaVersion } from '../../app/releaseNotes';
 import { betaUpdatesEnabled, setBetaUpdatesEnabled } from '../../app/updatePrefs';
 import { auth, license, update as updateApi } from '../../lib/api';
 import { LicenseSummary } from '../license/LicensePage';
@@ -10,6 +10,7 @@ import { BTN_PRIMARY } from '../accounting/shared';
 import { RefreshCw, Download } from 'lucide-react';
 
 const buildVersion = import.meta.env.VITE_APP_VERSION || currentVersion;
+const betaBuild = isBetaVersion(buildVersion);
 
 const FEATURES: { name: TKey; desc: TKey }[] = [
   { name: 'about.n1', desc: 'about.f1' },
@@ -23,7 +24,7 @@ export function AboutPage() {
   return (
     <div className="p-8 max-w-3xl">
       <h1 className="text-xl font-bold">{t('about.title')}</h1>
-      <p className="text-sm text-gray-500 mt-1">{t('about.version')} v{buildVersion}</p>
+      <p className="text-sm text-gray-500 mt-1 flex items-center gap-2">{t('about.version')} v{buildVersion}{betaBuild && <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300 text-[11px] font-medium">Beta</span>}</p>
 
       <UpdateCard />
       <h2 className="text-base font-semibold mt-6 mb-3">{t('about.licenseTitle')}</h2>
@@ -54,7 +55,7 @@ export function AboutPage() {
         <div key={r.version} className="mb-5">
           <div className="flex items-baseline gap-3 mb-1">
             <span className="font-semibold">v{r.version}</span>
-            <span className="text-xs text-gray-500">{r.date}</span>
+            <span className="text-xs text-gray-500">{r.date}</span>{r.beta && <span className="px-2 py-0.5 rounded-full text-xs bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">Beta</span>}
             {r.version === buildVersion && (
               <span className="px-2 py-0.5 rounded-full text-xs bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-400">{t('about.current')}</span>
             )}
@@ -102,7 +103,7 @@ export function WhatsNewDialog({ release, onClose }: { release: Release; onClose
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4" onClick={close}>
       <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 w-full max-w-lg p-6 shadow-xl" onClick={e => e.stopPropagation()}>
         <h2 className="text-base font-semibold mb-1">{t('about.whatsNewTitle')}</h2>
-        <p className="text-sm text-gray-500 mb-3">Taxfold v{release.version} · {release.date}</p>
+        <p className="text-sm text-gray-500 mb-3 flex items-center gap-2">Taxfold v{release.version} · {release.date}{release.beta && <span className="px-2 py-0.5 rounded-full text-xs bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">Beta</span>}</p>
         <ul className="text-sm space-y-2 list-disc pl-5 mb-5">
           {release.changes.map((c, i) => <li key={i}>{lang === 'zh' ? c.zh : c.en}</li>)}
         </ul>
@@ -166,7 +167,7 @@ function UpdateCard() {
       {data && !data.ok && <p className="text-sm text-red-600 mb-2">{t('upd.failed')}</p>}
       {data?.ok && (
         <div className={`text-sm rounded-lg p-3 mb-3 ${data.has_update ? 'bg-amber-50 text-amber-800 dark:bg-amber-900/20 dark:text-amber-200' : 'bg-green-50 text-green-800 dark:bg-green-900/20 dark:text-green-200'}`}>
-          {data.has_update ? tf('upd.available', { v: data.latest || '' }) : t('upd.upToDate')}
+          {data.has_update ? tf('upd.available', { v: data.latest || '' }) : t('upd.upToDate')}{data.has_update && data.latest && isBetaVersion(data.latest) && <span className="ml-2 px-2 py-0.5 rounded-full text-xs bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-200">Beta</span>}
           <span className="ml-3 font-mono text-xs">{t('upd.current')} {data.current} · {t('upd.latest')} {data.latest}</span>
         </div>
       )}

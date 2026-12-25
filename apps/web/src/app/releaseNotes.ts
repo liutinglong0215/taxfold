@@ -1,15 +1,24 @@
 export type ReleaseNote = { zh: string; en: string };
-export type Release = { version: string; date: string; changes: ReleaseNote[] };
+export type Release = { version: string; date: string; changes: ReleaseNote[]; beta?: boolean };
 
 // 新版本发布时在这里最上面加一条，并把 apps/desktop/package.json 的 version 改成相同的版本号。
+export function isBetaVersion(version: string): boolean {
+  var found = releases.filter(function (r) { return r.version === version; });
+  if (found.length === 0) return false;
+  return found[0].beta === true;
+}
+
 export const releases: Release[] = [
   {  
-    version: '1.5.3',  
+    version: '1.5.3',
+    beta: true,
     date: '2026-12-25',  
     changes: [  
       { zh: '修复：检查更新可能提示“无法连接 GitHub”（GitHub 接口限流导致），现在改从不受限流的发布源获取最新版本；手动点“检查更新”会立即重新获取', en: 'Fixed: update checks could report GitHub as unreachable because of GitHub API rate limits; the check now uses the release feed, and manual checks always refresh' },  
       { zh: '修复：点击“立即更新并重启”时提示“Please check update first”，无法下载更新', en: 'Fixed: clicking Update and restart could fail with Please check update first and never start the download' },
-      { zh: '新增“接受测试版（Beta）”设置：在“关于”页的版本更新卡片中开启后，会提示测试版更新；未开启时只提示正式版', en: 'Added an Accept beta versions setting to the update card on the About page; when it is off, only stable releases are offered' },  
+      { zh: '新增“接受测试版（Beta）”设置：在“关于”页的版本更新卡片中开启后，会提示测试版更新；未开启时只提示正式版', en: 'Added an Accept beta versions setting to the update card on the About page; when it is off, only stable releases are offered' },
+      { zh: '测试版本会在侧边栏和“关于与更新记录”页的版本号旁显示 Beta 标记', en: 'Beta builds now show a Beta label next to the version number in the sidebar and on the About page' },
+      { zh: '下载新版本时会显示下载进度条和百分比，下载完成后自动重启并安装', en: 'Downloading a new version shows a progress bar and percentage, then restarts into the installer automatically' },
     ],  
   },
   {

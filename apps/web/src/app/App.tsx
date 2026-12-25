@@ -23,7 +23,7 @@ import { AssetsPage } from '../features/accounting/AssetsPage';
 import { InvoicesPage } from '../features/accounting/InvoicesPage';
 import { DataPage } from '../features/accounting/DataPage';
 import { AboutPage, WhatsNewDialog } from '../features/about/AboutPage';
-import { releases, currentVersion } from './releaseNotes';
+import { releases, currentVersion, isBetaVersion } from './releaseNotes';
 import {
   LayoutDashboard, Database, GitMerge, AlertCircle,
   LogOut, Moon, Sun, BookOpen, Scale, FileText, Calculator, Info, Landmark, Receipt, Archive,
@@ -31,6 +31,7 @@ import {
 
 const qc = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30_000 } } });
 const buildVersion = import.meta.env.VITE_APP_VERSION || currentVersion;
+const betaBuild = isBetaVersion(buildVersion);
 const SEEN_VERSION_KEY = 'taxfold_seen_version';
 // The app was previously named ReconDesk; settings saved under that name still count.
 const PREVIOUS_SEEN_VERSION_KEYS = ['recondesk_seen_version'];
@@ -110,7 +111,7 @@ function Nav() {
           <NavLink to="/about" className={({ isActive }) => `w-full flex items-center justify-between px-3 py-2 text-sm rounded-md ${isActive ? 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'}`}>
             <span className="flex items-center gap-2"><Info size={16} />{t('nav.about')}</span>
             <span className={`text-xs ${updateQuery.data?.has_update ? 'px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' : 'text-gray-400'}`}>
-              {updateQuery.data?.has_update ? t('nav.update') : `v${buildVersion}`}
+              {updateQuery.data?.has_update ? t('nav.update') : `v${buildVersion}`}{betaBuild ? ' Beta' : ''}
             </span>
           </NavLink>
           {updateQuery.data?.has_update && (
