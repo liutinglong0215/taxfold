@@ -14,7 +14,7 @@ export function InvoicesPage() {
   const [range, setRange] = useState({ start: monthStart(), end: today() });
   const [showNew, setShowNew] = useState(false);
   const [error, setError] = useState('');
-  const refresh = () => qc.invalidateQueries({ queryKey: ['invoices', wsId] });
+  const refresh = () => { qc.invalidateQueries({ queryKey: ['invoices', wsId] }); qc.invalidateQueries({ queryKey: ['invoice-summary', wsId] }); };
 
   const list = useQuery({ queryKey: ['invoices', wsId, range], queryFn: () => accounting.listInvoices(wsId, range) });
   const summary = useQuery({ queryKey: ['invoice-summary', wsId, range], queryFn: () => accounting.invoiceSummary(wsId, range.start, range.end) });

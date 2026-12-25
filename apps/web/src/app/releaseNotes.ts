@@ -4,6 +4,16 @@ export type Release = { version: string; date: string; changes: ReleaseNote[] };
 // 新版本发布时在这里最上面加一条，并把 apps/desktop/package.json 的 version 改成相同的版本号。
 export const releases: Release[] = [
   {
+    version: '1.5.2',
+    date: '2026-12-25',
+    changes: [
+      { zh: '修复：在“数据管理”点击“导出备份”会清空当前数据的问题。请立即更新，更新前不要点击“导出备份”', en: 'Fixed: "Export backup" in Data management erased the current data. Update now and do not use "Export backup" before updating' },
+      { zh: '修复：部分请求参数不正确时软件报错，现在会给出明确的提示', en: 'Fixed: some invalid requests caused an internal error; they now return a clear message' },
+      { zh: '导入数据时，某一列为空不再导致整行被判定为无效', en: 'An empty cell no longer makes the whole row invalid when importing' },
+      { zh: '修复：登记或删除发票后，发票台账顶部的销项/进项汇总没有立即更新', en: 'Fixed: the sales and purchase totals at the top of the invoice register did not refresh after adding or deleting an invoice' },
+    ],
+  },
+  {
     version: '1.5.1',
     date: '2026-12-25',
     changes: [
