@@ -1,3 +1,4 @@
+import { useReadOnly } from '../../app/useReadOnly';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Upload, Download, Trash2, Pencil, Undo2 } from 'lucide-react';
@@ -15,6 +16,7 @@ const TEMPLATE = '凭证日期,凭证号,摘要,科目代码,借方金额,贷方
 export function VouchersPage() {
   const { workspace } = useAuth();
   const { t, tf } = useI18n();
+  const readOnly = useReadOnly();
   const qc = useQueryClient();
   const wsId = workspace!.id;
   const [range, setRange] = useState({ start: '', end: '' });
@@ -76,11 +78,11 @@ export function VouchersPage() {
         <div className="flex gap-2">
           <label className={`${BTN} flex items-center gap-2 cursor-pointer`}>
             <Upload size={16} />{t('vou.import')}
-            <input type="file" accept=".csv,.xlsx,.xls" className="hidden"
+            <input type="file" disabled={readOnly} accept=".csv,.xlsx,.xls" className="hidden"
               onChange={e => { const f = e.target.files?.[0]; if (f) importFile(f); e.target.value = ''; }} />
           </label>
           <button onClick={downloadTemplate} className={`${BTN} flex items-center gap-2`}><Download size={16} />{t('vou.template')}</button>
-          <button onClick={() => setShowNew(true)} className={`${BTN_PRIMARY} flex items-center gap-2`}><Plus size={16} />{t('vou.new')}</button>
+          <button disabled={readOnly} onClick={() => setShowNew(true)} className={`${BTN_PRIMARY} flex items-center gap-2`}><Plus size={16} />{t('vou.new')}</button>
         </div>
       </div>
 
@@ -117,10 +119,10 @@ export function VouchersPage() {
             <div className="flex items-center gap-1">
               {!v.reversal_of_id && (
                 <>
-                  <button onClick={() => setEditing(v)} className="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded text-gray-500" title={t('vou.edit')}>
+                  <button disabled={readOnly} onClick={() => setEditing(v)} className="p-1.5 hover:bg-gray-100 dark:hover:bg-gray-800 rounded text-gray-500" title={t('vou.edit')}>
                     <Pencil size={14} />
                   </button>
-                  <button onClick={() => reverse(v)} className="p-1.5 hover:bg-amber-50 dark:hover:bg-amber-900/20 rounded text-amber-600" title={t('vou.reverse')}>
+                  <button disabled={readOnly} onClick={() => reverse(v)} className="p-1.5 hover:bg-amber-50 dark:hover:bg-amber-900/20 rounded text-amber-600" title={t('vou.reverse')}>
                     <Undo2 size={14} />
                   </button>
                 </>
@@ -183,6 +185,7 @@ function VoucherForm({ accounts, initial, onClose, onSaved, onError }: {
 }) {
   const { workspace } = useAuth();
   const { t } = useI18n();
+  const readOnly = useReadOnly();
   const [date, setDate] = useState(initial?.voucher_date || today());
   const [summary, setSummary] = useState(initial?.summary || '');
   const [lines, setLines] = useState<DraftLine[]>(initial
@@ -264,7 +267,7 @@ function VoucherForm({ accounts, initial, onClose, onSaved, onError }: {
 
       <div className="flex justify-end gap-2 mt-5">
         <button onClick={onClose} className={BTN}>{t('acc.cancel2')}</button>
-        <button onClick={save} disabled={!balanced || !summary || saving} className={BTN_PRIMARY}>{t('acc.save')}</button>
+        <button onClick={save} disabled={readOnly || !balanced || !summary || saving} className={BTN_PRIMARY}>{t('acc.save')}</button>
       </div>
     </Modal>
   );

@@ -3,12 +3,51 @@ export type Release = { version: string; date: string; changes: ReleaseNote[]; b
 
 // 新版本发布时在这里最上面加一条，并把 apps/desktop/package.json 的 version 改成相同的版本号。
 export function isBetaVersion(version: string): boolean {
-  var found = releases.filter(function (r) { return r.version === version; });
+  const found = releases.filter(function (r) { return r.version === version; });
   if (found.length === 0) return false;
   return found[0].beta === true;
 }
 
 export const releases: Release[] = [
+  {
+    "version": "1.5.4-beta.1",
+    "beta": true,
+    "date": "2026-12-26",
+    "changes": [
+      {
+        "zh": "修复账簿贷方余额方向、累计折旧净额、末级科目结转和现金流收支净额混淆",
+        "en": "Corrected credit balances, contra-asset presentation, posting-account closing and gross cash flows"
+      },
+      {
+        "zh": "修复增值税留抵接续、发票核对口径及税费分录；所得税增加累计预缴与纳税调整取数",
+        "en": "Fixed VAT credits, invoice comparisons and tax entries; added cumulative income-tax adjustments and prepayments"
+      },
+      {
+        "zh": "凭证编号防重复，修改保留历史；自动凭证撤销联动台账，结账增加前置检查",
+        "en": "Reserved voucher numbers, revision history, register-aware removal and pre-close checks"
+      },
+      {
+        "zh": "试用延长至 30 天；到期后仍可查看历史资料、导出 Excel/CSV 和完整账套备份",
+        "en": "30-day trial; historical records, Excel/CSV exports and complete workspace backups remain available after expiry"
+      },
+      {
+        "zh": "新增全年合成示例账套和开始使用入口；明确价格、续期、换机和服务范围",
+        "en": "Added a full-year synthetic demo and getting-started page, with clear pricing and service terms"
+      },
+      {
+        "zh": "备份按账套隔离并包含现存原文件，恢复为新账套，保留原有数据和账号",
+        "en": "Workspace-scoped backups include available source files; restoration creates a new workspace without overwriting data"
+      },
+      {
+        "zh": "修复更新下载重复触发和差分回退二次下载；侧栏简化为“关于”",
+        "en": "Prevented duplicate downloads and differential fallback re-downloads; simplified the About navigation item"
+      },
+      {
+        "zh": "移除程序内微信售后与授权二维码和联系文案",
+        "en": "Removed in-app WeChat support and license QR/contact content"
+      }
+    ]
+  },
   {  
     version: '1.5.3',
     beta: true,

@@ -4,6 +4,7 @@ import { useAuth } from '../../app/AuthContext';
 import { useI18n } from '../../i18n';
 import { license, type LicenseStatus } from '../../lib/api';
 import { INPUT, BTN_PRIMARY, errorMessage } from '../accounting/shared';
+import { CommercialTerms } from './CommercialTerms';
 
 function MachineCode({ status }: { status: LicenseStatus }) {
   const { t } = useI18n();
@@ -81,9 +82,9 @@ export function LicensePage({ status }: { status: LicenseStatus }) {
           </button>
         </div>
         <div className="flex items-center justify-between mt-4 text-sm">
-          <span className="text-gray-500">{t('license.contact')}</span>
           <button onClick={logout} className="text-gray-500 hover:underline">{t('nav.logout')}</button>
         </div>
+        <div className="mt-5"><CommercialTerms /></div>
       </div>
     </div>
   );
@@ -122,17 +123,17 @@ export function LicenseSummary({ status }: { status: LicenseStatus }) {
     },
     onError: (e: Error) => setError(errorMessage(e, 'Activation failed')),
   });
-  if (!status.valid) return null;
   const expiring = status.days_left != null && status.days_left <= 30;
   return (
     <div className="text-sm">
       <MachineCode status={status} />
-      <div>{status.trial ? t('license.trial') : `${t('license.licensee')}：${status.licensee}`}</div>
-      <div className={expiring ? 'text-amber-600' : ''}>
+      <div>{!status.valid ? t('readonly.title') : status.trial ? t('license.trial') : `${t('license.licensee')}：${status.licensee}`}</div>
+      {!status.valid && <p className="mt-2 text-amber-700 dark:text-amber-300">{t('readonly.message')}</p>}
+      {status.valid && <div className={expiring ? 'text-amber-600' : ''}>
         {t('license.expires')}：{status.expires || t('license.permanent')}
-        {status.days_left !== null && `（${t('license.daysLeft')} ${status.days_left}）`}
-      </div>
-      {status.trial ? (
+        {status.days_left != null && `（${t('license.daysLeft')} ${status.days_left}）`}
+      </div>}
+      {status.trial || !status.valid ? (
         <div className="mt-3">
           <p className="text-gray-500 dark:text-gray-400 mb-2">{t('license.activateFromTrial')}</p>
           {error && <div className="mb-2 text-red-600 dark:text-red-400">{error}</div>}

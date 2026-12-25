@@ -1,3 +1,4 @@
+import { useReadOnly } from '../../app/useReadOnly';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Trash2, Landmark } from 'lucide-react';
@@ -9,6 +10,7 @@ import { Modal, Card, INPUT, BTN, BTN_PRIMARY, TH, TD, errorMessage, today } fro
 export function AssetsPage() {
   const { workspace } = useAuth();
   const { t, tf } = useI18n();
+  const readOnly = useReadOnly();
   const qc = useQueryClient();
   const wsId = workspace!.id;
   const [showNew, setShowNew] = useState(false);
@@ -43,7 +45,7 @@ export function AssetsPage() {
           <h1 className="text-xl font-bold">{t('ast.title')}</h1>
           <p className="text-sm text-gray-500 mt-1">{t('ast.subtitle')}</p>
         </div>
-        <button onClick={() => setShowNew(true)} className={`${BTN_PRIMARY} flex items-center gap-2`}><Plus size={16} />{t('ast.new')}</button>
+        <button disabled={readOnly} onClick={() => setShowNew(true)} className={`${BTN_PRIMARY} flex items-center gap-2`}><Plus size={16} />{t('ast.new')}</button>
       </div>
       {error && <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 text-red-700 text-sm rounded-lg">{error}</div>}
       {notice && <div className="mb-4 p-3 bg-green-50 dark:bg-green-900/20 text-green-700 text-sm rounded-lg">{notice}</div>}
@@ -53,7 +55,7 @@ export function AssetsPage() {
           <label className="block text-xs text-gray-500 mb-1">{t('ast.period')}</label>
           <input type="month" value={period} onChange={e => setPeriod(e.target.value)} className={INPUT} />
         </div>
-        <button onClick={depreciate} disabled={busy || !assets?.length} className={`${BTN_PRIMARY} flex items-center gap-2`}><Landmark size={16} />{t('ast.depreciate')}</button>
+        <button onClick={depreciate} disabled={readOnly || busy || !assets?.length} className={`${BTN_PRIMARY} flex items-center gap-2`}><Landmark size={16} />{t('ast.depreciate')}</button>
       </Card>
 
       <Card className="overflow-hidden">
@@ -77,7 +79,7 @@ export function AssetsPage() {
                 <td className={`${TD} text-right font-mono`}>{a.accumulated}</td>
                 <td className={`${TD} text-right font-mono font-medium`}>{a.net_value}</td>
                 <td className={TD}>
-                  <button onClick={() => remove(a.id)} className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 rounded text-red-500" title={t('common.delete')}><Trash2 size={14} /></button>
+                  <button disabled={readOnly} onClick={() => remove(a.id)} className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 rounded text-red-500" title={t('common.delete')}><Trash2 size={14} /></button>
                 </td>
               </tr>
             ))}
@@ -93,6 +95,7 @@ export function AssetsPage() {
 
 function AssetForm({ wsId, onClose, onSaved, onError }: { wsId: string; onClose: () => void; onSaved: () => void; onError: (m: string) => void }) {
   const { t } = useI18n();
+  const readOnly = useReadOnly();
   const [f, setF] = useState({ name: '', category: '', original_cost: '', purchase_date: today(), useful_life_months: '36', salvage_rate: '0.05', depreciation_start: '', note: '' });
   const [saving, setSaving] = useState(false);
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF(x => ({ ...x, [k]: e.target.value }));
@@ -124,7 +127,7 @@ function AssetForm({ wsId, onClose, onSaved, onError }: { wsId: string; onClose:
       </div>
       <div className="flex justify-end gap-2 mt-5">
         <button onClick={onClose} className={BTN}>{t('common.cancel')}</button>
-        <button onClick={save} disabled={saving || !f.name || !(parseFloat(f.original_cost) > 0)} className={BTN_PRIMARY}>{t('common.save')}</button>
+        <button onClick={save} disabled={readOnly || saving || !f.name || !(parseFloat(f.original_cost) > 0)} className={BTN_PRIMARY}>{t('common.save')}</button>
       </div>
     </Modal>
   );

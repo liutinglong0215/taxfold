@@ -5,7 +5,8 @@ import { AuthProvider, useAuth } from './AuthContext';
 import { I18nProvider, useI18n } from '../i18n';
 import { LangSwitch } from './LangSwitch';
 import { betaUpdatesEnabled } from './updatePrefs';
-import { license, update as updateApi } from '../lib/api';
+import { license, update as updateApi, workspaces } from '../lib/api';
+import { OnboardingPage } from '../features/onboarding/OnboardingPage';
 import { LicensePage } from '../features/license/LicensePage';
 import { LoginPage } from '../features/auth/LoginPage';
 import { RegisterPage } from '../features/auth/RegisterPage';
@@ -23,7 +24,7 @@ import { AssetsPage } from '../features/accounting/AssetsPage';
 import { InvoicesPage } from '../features/accounting/InvoicesPage';
 import { DataPage } from '../features/accounting/DataPage';
 import { AboutPage, WhatsNewDialog } from '../features/about/AboutPage';
-import { releases, currentVersion, isBetaVersion } from './releaseNotes';
+import { releases, currentVersion } from './releaseNotes';
 import {
   LayoutDashboard, Database, GitMerge, AlertCircle,
   LogOut, Moon, Sun, BookOpen, Scale, FileText, Calculator, Info, Landmark, Receipt, Archive,
@@ -31,7 +32,6 @@ import {
 
 const qc = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30_000 } } });
 const buildVersion = import.meta.env.VITE_APP_VERSION || currentVersion;
-const betaBuild = isBetaVersion(buildVersion);
 const SEEN_VERSION_KEY = 'taxfold_seen_version';
 // The app was previously named ReconDesk; settings saved under that name still count.
 const PREVIOUS_SEEN_VERSION_KEYS = ['recondesk_seen_version'];
@@ -46,8 +46,8 @@ function readSeenVersion(): string | null {
 }
 
 function Nav() {
-  const { workspace, logout } = useAuth();
-  const { t, tf } = useI18n();
+  const { workspace, logout, setActiveWorkspace } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
   // Checked once when the app opens and then every 6 hours; only reports, never downloads.
   const updateQuery = useQuery({
@@ -58,6 +58,8 @@ function Nav() {
     queryKey: ['license'], queryFn: license.status, retry: false, refetchOnWindowFocus: false, staleTime: 60_000,
   });
   const trialStatus = licenseQuery.data?.valid && licenseQuery.data.trial ? licenseQuery.data : null;
+  const readOnly = !!licenseQuery.data && !licenseQuery.data.valid;
+  const workspaceQuery = useQuery({ queryKey: ['workspaces'], queryFn: workspaces.list });
   const [dark, setDark] = React.useState(() => document.documentElement.classList.contains('dark'));
   // Show "what's new" the first time each version is opened.
   const [showNews, setShowNews] = React.useState(() => {
@@ -84,10 +86,17 @@ function Nav() {
       <aside className="w-56 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex flex-col">
         <div className="px-4 py-5 border-b border-gray-200 dark:border-gray-800">
           <span className="text-lg font-bold text-blue-600 dark:text-blue-400">Taxfold</span>
-          <p className="text-xs text-gray-500 mt-0.5 truncate">{workspace?.name || '—'}</p>
+          <select className="text-xs text-gray-500 mt-1 w-full bg-transparent truncate" value={workspace?.id || ''}
+            aria-label={t('start.switch')} onChange={event => {
+              const selected = workspaceQuery.data?.find(item => item.id === event.target.value);
+              if (selected) { setActiveWorkspace(selected); navigate('/dashboard'); }
+            }}>
+            {workspaceQuery.data?.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select>
         </div>
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
           <NavLink to="/dashboard" className={navCls}><LayoutDashboard size={16} />{t('nav.overview')}</NavLink>
+          <NavLink to="/start" className={navCls}><BookOpen size={16} />{t('start.title')}</NavLink>
           <div className="pt-3 pb-1 px-3 text-xs text-gray-400">{t('nav.sectionRecon')}</div>
           <NavLink to="/datasets" className={navCls}><Database size={16} />{t('nav.datasets')}</NavLink>
           <NavLink to="/reconciliation" className={navCls}><GitMerge size={16} />{t('nav.recon')}</NavLink>
@@ -109,16 +118,9 @@ function Nav() {
           )}
           <LangSwitch />
           <NavLink to="/about" className={({ isActive }) => `w-full flex items-center justify-between px-3 py-2 text-sm rounded-md ${isActive ? 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'}`}>
-            <span className="flex items-center gap-2"><Info size={16} />{t('nav.about')}</span>
-            <span className={`text-xs ${updateQuery.data?.has_update ? 'px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' : 'text-gray-400'}`}>
-              {updateQuery.data?.has_update ? t('nav.update') : `v${buildVersion}`}{betaBuild ? ' Beta' : ''}
-            </span>
+            <span className="flex items-center gap-2 whitespace-nowrap"><Info size={16} className="shrink-0" />{t('nav.about')}</span>
+            {updateQuery.data?.has_update && <span className="text-xs shrink-0 px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">{t('nav.update')}</span>}
           </NavLink>
-          {updateQuery.data?.has_update && (
-            <Link to="/about" className="block mx-3 px-3 py-2 text-xs rounded-md bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">
-              {tf('upd.available', { v: updateQuery.data.latest! })}
-            </Link>
-          )}
           <button onClick={toggleDark} className="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">
             {dark ? <Sun size={16} /> : <Moon size={16} />}
             {dark ? t('nav.light') : t('nav.dark')}
@@ -131,7 +133,11 @@ function Nav() {
 
       {/* Main */}
       <main className="flex-1 overflow-auto bg-gray-50 dark:bg-gray-950">
+        {readOnly && <div role="status" className="px-6 py-3 text-sm bg-amber-50 text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+          {t('readonly.message')} <Link to="/about" className="underline whitespace-nowrap">{t('readonly.renew')}</Link>
+        </div>}
         <Routes>
+          <Route path="/start" element={<OnboardingPage />} />
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/datasets/*" element={<DatasetsPage />} />
           <Route path="/reconciliation/*" element={<ReconciliationPage />} />
@@ -160,7 +166,7 @@ function Nav() {
 }
 
 function ProtectedLayout() {
-  const { user, loading } = useAuth();
+  const { user, workspace, loading } = useAuth();
   const { t } = useI18n();
   const licenseQuery = useQuery({
     queryKey: ['license'], queryFn: license.status, retry: false, refetchOnWindowFocus: false, staleTime: 60_000,
@@ -169,8 +175,8 @@ function ProtectedLayout() {
     return <div className="h-screen flex items-center justify-center text-gray-500">{t('common.loading')}</div>;
   }
   if (!user) return <Navigate to="/login" replace />;
-  // The app is unusable until a valid license is activated.
-  if (licenseQuery.data && !licenseQuery.data.valid) return <LicensePage status={licenseQuery.data} />;
+  if (!workspace) return licenseQuery.data && !licenseQuery.data.valid
+    ? <LicensePage status={licenseQuery.data} /> : <OnboardingPage />;
   return <Nav />;
 }
 

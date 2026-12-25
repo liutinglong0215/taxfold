@@ -85,6 +85,7 @@ export const workspaces = {
   get: (id: string) => request<Workspace>(`/workspaces/${id}`),
   create: (name: string, description?: string) =>
     request<Workspace>('/workspaces', { method: 'POST', body: JSON.stringify({ name, description }) }),
+  demo: (year: number) => request<Workspace>('/workspaces/demo', { method: 'POST', body: JSON.stringify({ year }) }),
 };
 
 // ── Datasets ──────────────────────────────────────────────────────────────────
@@ -277,7 +278,8 @@ export const accounting = {
   updateTaxRule: (wsId: string, id: string, body: unknown) =>
     request<TaxRule>(`${acc(wsId)}/tax-rules/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
   listCalculations: (wsId: string) => request<any[]>(`${acc(wsId)}/tax-calculations`),
-  calculate: (wsId: string, body: { rule_set_id: string; period_start: string; period_end: string }) =>
+  calculate: (wsId: string, body: { rule_set_id: string; period_start: string; period_end: string;
+    tax_increase?: string; tax_decrease?: string; loss_carryforward?: string; prepaid_tax?: string }) =>
     request<any>(`${acc(wsId)}/tax-calculations`, { method: 'POST', body: JSON.stringify(body) }),
   exportCalculation: async (wsId: string, id: string, templateId?: string) => {
     const res = await fetch(`${API_BASE}${acc(wsId)}/tax-calculations/${id}/export${templateId ? `?template_id=${templateId}` : ''}`, {
@@ -332,6 +334,7 @@ export const maintenance = {
     if (!res.ok) { let m = `HTTP ${res.status}`; try { m = (await res.json()).error || m; } catch {} throw new Error(m); }
     return res.blob();
   },
+  financials: (wsId: string, format: 'xlsx' | 'csv') => downloadXlsx(`${acc(wsId)}/export?format=${format}`),
   restore: async (wsId: string, file: File) => {
     const form = new FormData();
     form.append('file', file);
@@ -365,6 +368,9 @@ export const update = {
 // ── License ───────────────────────────────────────────────────────────────────
 export type LicenseStatus = {
   valid: boolean;
+  read_only?: boolean;
+  trial_days?: number;
+  plan?: { price_cny: number; period: string; devices: number };
   trial?: boolean;
   machine_code?: string | null;
   code?: string;

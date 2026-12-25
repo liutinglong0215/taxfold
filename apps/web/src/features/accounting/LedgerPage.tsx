@@ -1,3 +1,4 @@
+import { useReadOnly } from '../../app/useReadOnly';
 import { useEffect, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
@@ -13,6 +14,7 @@ const catKey = (c: string) => `cat.${c}` as TKey;
 export function LedgerPage() {
   const { workspace } = useAuth();
   const { t } = useI18n();
+  const readOnly = useReadOnly();
   const qc = useQueryClient();
   const wsId = workspace!.id;
   const [range, setRange] = useState({ start: monthStart(), end: today() });
@@ -144,7 +146,7 @@ export function LedgerPage() {
           <select value={newAccount.category} onChange={e => setNewAccount(a => ({ ...a, category: e.target.value }))} className={INPUT}>
             {CATEGORIES.map(c => <option key={c} value={c}>{t(catKey(c))}</option>)}
           </select></div>
-        <button onClick={() => add.mutate()} disabled={!newAccount.code || !newAccount.name || add.isPending} className={`${BTN_PRIMARY} flex items-center gap-2`}>
+        <button onClick={() => add.mutate()} disabled={readOnly || !newAccount.code || !newAccount.name || add.isPending} className={`${BTN_PRIMARY} flex items-center gap-2`}>
           <Plus size={16} />{t('led.addAccount')}
         </button>
       </div>
@@ -169,6 +171,7 @@ function OpeningBalancesModal({ wsId, onClose, onSaved, onError }: {
   wsId: string; onClose: () => void; onSaved: () => void; onError: (m: string) => void;
 }) {
   const { t } = useI18n();
+  const readOnly = useReadOnly();
   const [items, setItems] = useState<{ account_code: string; account_name: string; balance: string; direction: string }[] | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -213,7 +216,7 @@ function OpeningBalancesModal({ wsId, onClose, onSaved, onError }: {
           <span className={`ml-4 ${balanced ? 'text-green-600' : 'text-red-600'}`}>{balanced ? t('vou.balanced') : t('vou.unbalanced')}</span></span>
         <div className="flex gap-2">
           <button onClick={onClose} className={BTN}>{t('common.cancel')}</button>
-          <button onClick={save} disabled={!items || !balanced || saving} className={BTN_PRIMARY}>{t('common.save')}</button>
+          <button onClick={save} disabled={readOnly || !items || !balanced || saving} className={BTN_PRIMARY}>{t('common.save')}</button>
         </div>
       </div>
     </Modal>

@@ -63,3 +63,8 @@ apps/desktop/backend-dist/
 apps/desktop/release/
 apps/desktop/.pyinstaller-work/
 apps/desktop/logs/
+
+# Commercial backend, private export checkout and internal research stay local.
+/apps/api/
+/.github-export/
+/docs/research/

@@ -1,3 +1,4 @@
+import { useReadOnly } from '../../app/useReadOnly';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Trash2 } from 'lucide-react';
@@ -9,6 +10,7 @@ import { Modal, Card, INPUT, BTN, BTN_PRIMARY, TH, TD, errorMessage, today, mont
 export function InvoicesPage() {
   const { workspace } = useAuth();
   const { t, tf } = useI18n();
+  const readOnly = useReadOnly();
   const qc = useQueryClient();
   const wsId = workspace!.id;
   const [range, setRange] = useState({ start: monthStart(), end: today() });
@@ -33,7 +35,7 @@ export function InvoicesPage() {
           <h1 className="text-xl font-bold">{t('inv.title')}</h1>
           <p className="text-sm text-gray-500 mt-1">{t('inv.subtitle')}</p>
         </div>
-        <button onClick={() => setShowNew(true)} className={`${BTN_PRIMARY} flex items-center gap-2`}><Plus size={16} />{t('inv.new')}</button>
+        <button disabled={readOnly} onClick={() => setShowNew(true)} className={`${BTN_PRIMARY} flex items-center gap-2`}><Plus size={16} />{t('inv.new')}</button>
       </div>
       {error && <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 text-red-700 text-sm rounded-lg">{error}</div>}
 
@@ -52,7 +54,8 @@ export function InvoicesPage() {
 
       {summary.data && (
         <div className={`mb-4 p-3 text-sm rounded-lg border ${!check ? 'bg-gray-50 dark:bg-gray-900 text-gray-500' : check.matches ? 'bg-green-50 dark:bg-green-900/20 text-green-700 border-green-100' : 'bg-amber-50 dark:bg-amber-900/20 text-amber-700 border-amber-100'}`}>
-          {check
+            {check && <span>{check.basis_label} · </span>}
+            {check
             ? (check.matches ? tf('inv.checkOk', { amount: check.sales_invoiced })
               : tf('inv.checkDiff', { invoiced: check.sales_invoiced, base: check.taxable_base, diff: check.difference }) + ` (${check.rule_name})`)
             : t('inv.noCalc')}
@@ -71,7 +74,7 @@ export function InvoicesPage() {
                 <td className={TD}>{i.invoice_date}</td><td className={`${TD} font-mono`}>{i.invoice_no}</td>
                 <td className={TD}>{i.kind === 'sales' ? t('inv.sales') : t('inv.purchase')}</td><td className={TD}>{i.counterpart_name || ''}</td>
                 <td className={`${TD} text-right font-mono`}>{i.amount}</td><td className={`${TD} text-right font-mono`}>{i.tax_amount}</td><td className={`${TD} text-right font-mono font-medium`}>{i.total}</td>
-                <td className={TD}><button onClick={() => remove(i.id)} className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 rounded text-red-500" title={t('common.delete')}><Trash2 size={14} /></button></td>
+                <td className={TD}><button disabled={readOnly} onClick={() => remove(i.id)} className="p-1.5 hover:bg-red-50 dark:hover:bg-red-900/20 rounded text-red-500" title={t('common.delete')}><Trash2 size={14} /></button></td>
               </tr>
             ))}
           </tbody>
@@ -86,6 +89,7 @@ export function InvoicesPage() {
 
 function InvoiceForm({ wsId, onClose, onSaved, onError }: { wsId: string; onClose: () => void; onSaved: () => void; onError: (m: string) => void }) {
   const { t } = useI18n();
+  const readOnly = useReadOnly();
   const [f, setF] = useState({ invoice_no: '', kind: 'sales', counterpart_name: '', invoice_date: today(), amount: '', tax_amount: '' });
   const [saving, setSaving] = useState(false);
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF(x => ({ ...x, [k]: e.target.value }));
@@ -108,7 +112,7 @@ function InvoiceForm({ wsId, onClose, onSaved, onError }: { wsId: string; onClos
       </div>
       <div className="flex justify-end gap-2 mt-5">
         <button onClick={onClose} className={BTN}>{t('common.cancel')}</button>
-        <button onClick={save} disabled={saving || !f.invoice_no || !(parseFloat(f.amount) >= 0)} className={BTN_PRIMARY}>{t('common.save')}</button>
+        <button onClick={save} disabled={readOnly || saving || !f.invoice_no || !(parseFloat(f.amount) >= 0)} className={BTN_PRIMARY}>{t('common.save')}</button>
       </div>
     </Modal>
   );

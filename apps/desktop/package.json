@@ -1,7 +1,7 @@
 {
   "name": "taxfold-desktop",
   "productName": "Taxfold",
-  "version": "1.5.3",
+  "version": "1.5.4-beta.1",
   "private": true,
   "description": "Taxfold desktop application",
   "author": "Taxfold",
@@ -21,22 +21,23 @@
     "electron-builder": "^26.0.12"
   },
   "build": {
+    "electronDist": "node_modules/electron/dist",
     "appId": "com.recondesk.desktop",
     "productName": "Taxfold",
     "directories": {
       "output": "release"
     },
     "files": [
-    "main.cjs",
-    "preload.cjs",
-    "update-download.cjs"
+      "main.cjs",
+      "preload.cjs",
+      "update-download.cjs"
     ],
-  "publish": {
-    "provider": "github",
-    "owner": "liutinglong0215",
-    "repo": "taxfold"
-  },
-  "artifactName": "Taxfold-Setup-${version}.${ext}",
+    "publish": {
+      "provider": "github",
+      "owner": "liutinglong0215",
+      "repo": "taxfold"
+    },
+    "artifactName": "Taxfold-Setup-${version}.${ext}",
     "extraResources": [
       {
         "from": "backend-dist/TaxfoldAPI",

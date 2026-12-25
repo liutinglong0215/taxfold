@@ -3,19 +3,21 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, Upload, Trash2 } from 'lucide-react';
 import { useAuth } from '../../app/AuthContext';
 import { useI18n } from '../../i18n';
-import { maintenance } from '../../lib/api';
+import { maintenance, workspaces, license } from '../../lib/api';
 import { Card, BTN, errorMessage } from './shared';
 
 const mb = (bytes: number) => (bytes / 1024 / 1024).toFixed(2) + ' MB';
 
 export function DataPage() {
-  const { workspace } = useAuth();
+  const { workspace, setActiveWorkspace } = useAuth();
   const { t, tf } = useI18n();
   const qc = useQueryClient();
   const wsId = workspace!.id;
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
+  const { data: licenseStatus } = useQuery({ queryKey: ['license'], queryFn: license.status });
+  const readOnly = !!licenseStatus && !licenseStatus.valid;
   const { data: storage, refetch } = useQuery({ queryKey: ['storage', wsId], queryFn: () => maintenance.storage(wsId) });
 
   const backup = async () => {
@@ -35,7 +37,8 @@ export function DataPage() {
     if (!confirm(t('dat.restoreConfirm'))) return;
     setBusy(true); setError(''); setNotice('');
     try {
-      await maintenance.restore(wsId, file);
+      const result = await maintenance.restore(wsId, file);
+      if (result.workspace_id) setActiveWorkspace(await workspaces.get(result.workspace_id));
       setNotice(t('dat.restored'));
       qc.invalidateQueries();
       refetch();
@@ -44,12 +47,25 @@ export function DataPage() {
   };
 
   const clean = async () => {
+    if (!confirm(t('dat.cleanConfirm'))) return;
     setBusy(true); setError('');
     try {
       const r = await maintenance.cleanUploads(wsId);
       setNotice(tf('dat.cleaned', { n: r.removed }));
       refetch();
     } catch (e) { setError(errorMessage(e, 'Clean failed')); }
+    finally { setBusy(false); }
+  };
+
+  const financials = async (format: 'xlsx' | 'csv') => {
+    setBusy(true); setError('');
+    try {
+      const blob = await maintenance.financials(wsId, format);
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Taxfold-financials.${format === 'csv' ? 'zip' : 'xlsx'}`;
+      link.click(); URL.revokeObjectURL(link.href);
+    } catch (e) { setError(errorMessage(e, 'Export failed')); }
     finally { setBusy(false); }
   };
 
@@ -62,6 +78,12 @@ export function DataPage() {
       {error && <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 text-red-700 text-sm rounded-lg">{error}</div>}
       {notice && <div className="mb-4 p-3 bg-green-50 dark:bg-green-900/20 text-green-700 text-sm rounded-lg">{notice}</div>}
       <p className="mb-4 text-xs text-gray-500">{t('dat.ownerOnly')}</p>
+      <Card className="p-5 mb-4">
+        <div className="flex flex-wrap gap-3">
+          <button disabled={busy} onClick={() => financials('xlsx')} className={BTN}>{t('dat.exportXlsx')}</button>
+          <button disabled={busy} onClick={() => financials('csv')} className={BTN}>{t('dat.exportCsv')}</button>
+        </div>
+      </Card>
 
       <Card className="p-5 mb-4">
         <h2 className="text-base font-semibold mb-1">{t('dat.backup')}</h2>
@@ -70,7 +92,7 @@ export function DataPage() {
           <button onClick={backup} disabled={busy} className={`${BTN} flex items-center gap-2`}><Download size={16} />{t('dat.backup')}</button>
           <label className={`${BTN} flex items-center gap-2 cursor-pointer`}>
             <Upload size={16} />{t('dat.restore')}
-            <input type="file" accept=".zip" className="hidden" disabled={busy}
+            <input type="file" accept=".zip" className="hidden" disabled={busy || readOnly}
               onChange={e => { const f = e.target.files?.[0]; if (f) restore(f); e.target.value = ''; }} />
           </label>
         </div>
@@ -89,7 +111,7 @@ export function DataPage() {
           </div>
         </div>
         <p className="text-sm text-gray-500 mb-3">{t('dat.cleanHint')}</p>
-        <button onClick={clean} disabled={busy || !storage?.upload_bytes} className={`${BTN} flex items-center gap-2`}><Trash2 size={16} />{t('dat.clean')}</button>
+        <button onClick={clean} disabled={busy || readOnly || !storage?.upload_bytes} className={`${BTN} flex items-center gap-2`}><Trash2 size={16} />{t('dat.clean')}</button>
       </Card>
     </div>
   );

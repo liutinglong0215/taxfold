@@ -129,9 +129,13 @@ function setupAutoUpdater(win) {
   };
   autoUpdater.logger = null;
   autoUpdater.autoDownload = false;
+  autoUpdater.disableDifferentialDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
   autoUpdater.on('download-progress', (p) => send('update:progress', { percent: Math.round(p.percent || 0) }));
+  let installScheduled = false;
   autoUpdater.on('update-downloaded', () => {
+    if (installScheduled) return;
+    installScheduled = true;
     send('update:progress', { percent: 100, ready: true });
     // Give the page a moment to show the message, then quit into the installer.
     setTimeout(() => autoUpdater.quitAndInstall(true, true), 800);

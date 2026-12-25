@@ -1,3 +1,4 @@
+import { useReadOnly } from '../../app/useReadOnly';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Pencil, Download, Trash2, ChevronDown, ChevronUp, BookOpen } from 'lucide-react';
@@ -49,12 +50,18 @@ function toDefinition(f: RuleForm) {
 export function TaxPage() {
   const { workspace } = useAuth();
   const { t } = useI18n();
+  const readOnly = useReadOnly();
   const qc = useQueryClient();
   const wsId = workspace!.id;
   const [editing, setEditing] = useState<TaxRule | null | 'new'>(null);
   const [error, setError] = useState('');
   const [form, setForm] = useState<RuleId | null>(null);
-  const [period, setPeriod] = useState({ start: monthStart(), end: today() });
+  const [period, setPeriod] = useState(() => {
+    const current = today();
+    const [year, month] = current.split('-').map(Number);
+    return { start: monthStart(), end: `${current.slice(0, 7)}-${new Date(year, month, 0).getDate()}` };
+  });
+  const [adjustments, setAdjustments] = useState({ tax_increase: '0', tax_decrease: '0', loss_carryforward: '0', prepaid_tax: '0' });
   const [openId, setOpenId] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
 
@@ -64,7 +71,7 @@ export function TaxPage() {
   const [exportFormat, setExportFormat] = useState('');
 
   const calc = useMutation({
-    mutationFn: () => accounting.calculate(wsId, { rule_set_id: form!, period_start: period.start, period_end: period.end }),
+    mutationFn: () => accounting.calculate(wsId, { rule_set_id: form!, period_start: period.start, period_end: period.end, ...(['cit', 'iit'].includes(rules.data?.find(item => item.id === form)?.tax_type || '') ? adjustments : {}) }),
     onSuccess: (res) => { setError(''); setOpenId(res.id); qc.invalidateQueries({ queryKey: ['tax-calcs', wsId] }); },
     onError: (e: Error) => setError(e.message),
   });
@@ -119,7 +126,7 @@ export function TaxPage() {
                 <div className="font-medium text-sm">{r.name}</div>
                 <div className="text-xs text-gray-500 mt-1">{r.taxpayer_type} · {t('tax.version')} v{r.version}</div>
               </div>
-              <button onClick={() => setEditing(r)} className="flex items-center gap-1 text-xs text-blue-600"><Pencil size={12} />{t('tax.editRule')}</button>
+              <button disabled={readOnly} onClick={() => setEditing(r)} className="flex items-center gap-1 text-xs text-blue-600"><Pencil size={12} />{t('tax.editRule')}</button>
             </div>
             <div className="text-xs text-gray-500 mt-3 space-y-0.5">
               {r.definition.bases.map((b: any) => (
@@ -151,8 +158,17 @@ export function TaxPage() {
             <input type="date" value={period.start} onChange={e => setPeriod(p => ({ ...p, start: e.target.value }))} className={INPUT} /></div>
           <div><label className="block text-xs text-gray-500 mb-1">{t('led.to')}</label>
             <input type="date" value={period.end} onChange={e => setPeriod(p => ({ ...p, end: e.target.value }))} className={INPUT} /></div>
-          <button onClick={() => calc.mutate()} disabled={!form || calc.isPending} className={BTN_PRIMARY}>{t('tax.calcBtn')}</button>
+          <button onClick={() => calc.mutate()} disabled={readOnly || !form || calc.isPending} className={BTN_PRIMARY}>{t('tax.calcBtn')}</button>
         </div>
+        {['cit', 'iit'].includes(rules.data?.find(item => item.id === form)?.tax_type || '') && <>
+          <p className="text-xs text-gray-500 mt-4 mb-3">{t('tax.cumulativeHint')}</p>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {(['tax_increase', 'tax_decrease', 'loss_carryforward', 'prepaid_tax'] as const).map(key => <label key={key} className="text-xs text-gray-500">
+              {t(`tax.${key}`)}<input type="number" min="0" step="0.01" className={`${INPUT} mt-1`} value={adjustments[key]}
+                onChange={event => setAdjustments(previous => ({ ...previous, [key]: event.target.value }))} />
+            </label>)}
+          </div>
+        </>}
       </Card>
 
       <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
@@ -178,7 +194,7 @@ export function TaxPage() {
             </div>
             <div className="flex items-center gap-2">
               <button onClick={() => doExport(c.id)} className={`${BTN} flex items-center gap-1 text-xs`}><Download size={12} />{t('tax.export')}</button>
-              <button onClick={() => makeVoucher(c.id)} className={`${BTN} flex items-center gap-1 text-xs`}><BookOpen size={12} />{t('tax.makeVoucher')}</button>
+              <button disabled={readOnly} onClick={() => makeVoucher(c.id)} className={`${BTN} flex items-center gap-1 text-xs`}><BookOpen size={12} />{t('tax.makeVoucher')}</button>
               <button onClick={() => setOpenId(openId === c.id ? null : c.id)} className={`${BTN} flex items-center gap-1 text-xs`}>
                 {openId === c.id ? <ChevronUp size={12} /> : <ChevronDown size={12} />}{openId === c.id ? t('tax.hideDetail') : t('tax.showDetail')}
               </button>
@@ -221,6 +237,7 @@ export function TaxPage() {
 function ExportTemplatesCard({ templates, onError }: { templates?: ExportTemplate[]; onError: (m: string) => void }) {
   const { workspace } = useAuth();
   const { t } = useI18n();
+  const readOnly = useReadOnly();
   const qc = useQueryClient();
   const wsId = workspace!.id;
   const [name, setName] = useState('');
@@ -255,8 +272,8 @@ function ExportTemplatesCard({ templates, onError }: { templates?: ExportTemplat
         <div><label className="block text-xs text-gray-500 mb-1">{t('tax.tplName')}</label>
           <input value={name} onChange={e => setName(e.target.value)} className={INPUT} /></div>
         <div><label className="block text-xs text-gray-500 mb-1">{t('tax.tplFile')}</label>
-          <input type="file" accept=".xlsx" onChange={e => setFile(e.target.files?.[0] ?? null)} className={`${INPUT} !w-auto`} /></div>
-        <button onClick={upload} disabled={!name.trim() || !file || busy} className={BTN_PRIMARY}>{t('tax.tplUpload')}</button>
+          <input type="file" disabled={readOnly} accept=".xlsx" onChange={e => setFile(e.target.files?.[0] ?? null)} className={`${INPUT} !w-auto`} /></div>
+        <button onClick={upload} disabled={readOnly || !name.trim() || !file || busy} className={BTN_PRIMARY}>{t('tax.tplUpload')}</button>
         <button onClick={async () => { try { const a = document.createElement('a'); a.href = URL.createObjectURL(await exportTemplates.sample(wsId)); a.download = '税费导出模板示例.xlsx'; a.click(); URL.revokeObjectURL(a.href); } catch (e) { onError(errorMessage(e, 'Download failed')); } }} className={BTN}>{t('tax.tplSample')}</button>
       </div>
       {templates && templates.length === 0 && <p className="text-gray-400 text-sm mt-4">{t('tax.tplEmpty')}</p>}
@@ -269,7 +286,7 @@ function ExportTemplatesCard({ templates, onError }: { templates?: ExportTemplat
           </div>
           <div className="flex items-center gap-2">
             <button onClick={async () => { try { const a = document.createElement('a'); a.href = URL.createObjectURL(await exportTemplates.download(wsId, x.id)); a.download = x.filename; a.click(); URL.revokeObjectURL(a.href); } catch (e) { onError(errorMessage(e, 'Download failed')); } }} className={`${BTN} flex items-center gap-1 text-xs`}><Download size={12} />{t('tax.tplDownload')}</button>
-            <button onClick={() => remove(x.id)} className={`${BTN} flex items-center gap-1 text-xs text-red-600`}><Trash2 size={12} />{t('tax.tplDelete')}</button>
+            <button disabled={readOnly} onClick={() => remove(x.id)} className={`${BTN} flex items-center gap-1 text-xs text-red-600`}><Trash2 size={12} />{t('tax.tplDelete')}</button>
           </div>
         </div>
       ))}
@@ -282,6 +299,7 @@ type RuleId = string;
 function RuleModal({ rule, onClose, onDone, onError }: { rule?: TaxRule; onClose: () => void; onDone: () => void; onError: (m: string) => void }) {
   const { workspace } = useAuth();
   const { t } = useI18n();
+  const readOnly = useReadOnly();
   const [f, setF] = useState<RuleForm>(() => toForm(rule));
   const [saving, setSaving] = useState(false);
   const set = (patch: Partial<RuleForm>) => setF(prev => ({ ...prev, ...patch }));
@@ -352,7 +370,7 @@ function RuleModal({ rule, onClose, onDone, onError }: { rule?: TaxRule; onClose
 
       <div className="flex justify-end gap-2">
         <button onClick={onClose} className={BTN}>{t('acc.cancel2')}</button>
-        <button onClick={save} disabled={!f.name || saving || f.base_keys.length === 0} className={BTN_PRIMARY}>{t('acc.save')}</button>
+        <button onClick={save} disabled={readOnly || !f.name || saving || f.base_keys.length === 0} className={BTN_PRIMARY}>{t('acc.save')}</button>
       </div>
     </Modal>
   );

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../../app/AuthContext';
 import { dashboard, type DashboardPeriod } from '../../lib/api';
@@ -76,6 +77,9 @@ export function DashboardPage() {
 
   return (
     <div className="p-8 max-w-5xl">
+      {!a.has_vouchers && <div className="mb-5 text-sm p-4 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-800 dark:text-blue-200">
+        <Link to="/start" className="underline">{lang === 'zh' ? '首次使用：体验全年示例账套，或建立我的账套' : 'Get started: explore a full-year demo or create your workspace'}</Link>
+      </div>}
       <div className="flex items-end justify-between gap-4 mb-6">
         <div>
           <h1 className="text-xl font-bold">{t('dash.title')}</h1>

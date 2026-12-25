@@ -1,3 +1,4 @@
+import { useReadOnly } from '../../app/useReadOnly';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../app/AuthContext';
@@ -26,6 +27,7 @@ function Rows({ title, rows, total }: { title: string; rows: Row[]; total: strin
 export function ReportsPage() {
   const { workspace } = useAuth();
   const { t, tf } = useI18n();
+  const readOnly = useReadOnly();
   const wsId = workspace!.id;
   const [tab, setTab] = useState<'income' | 'balance' | 'cash' | 'periods'>('income');
   const [start, setStart] = useState(`${today().slice(0, 7)}-01`);
@@ -161,7 +163,7 @@ export function ReportsPage() {
               <div><label className="block text-xs text-gray-500 mb-1">{t('led.to')}</label>
                 <input type="date" value={end} onChange={e => setEnd(e.target.value)} className={INPUT} /></div>
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={transfer} onChange={e => setTransfer(e.target.checked)} />{t('rep.ceTransfer')}</label>
-              <button onClick={runClosing} disabled={closing} className={BTN_PRIMARY}>{t('rep.ceRun')}</button>
+              <button onClick={runClosing} disabled={readOnly || closing} className={BTN_PRIMARY}>{t('rep.ceRun')}</button>
             </div>
           </Card>
           <Card className="overflow-hidden">
@@ -176,8 +178,8 @@ export function ReportsPage() {
                     <td className={TD}>{m.is_closed ? <span className="px-2 py-0.5 rounded-full text-xs bg-green-50 text-green-700">{t('rep.closed')}</span> : <span className="px-2 py-0.5 rounded-full text-xs bg-gray-100 text-gray-600">{t('rep.open')}</span>}</td>
                     <td className={TD}>
                       {m.is_closed
-                        ? <button onClick={() => reopenPeriod(m.period)} className="text-sm text-blue-600">{t('rep.reopen')}</button>
-                        : <button onClick={() => closePeriod(m.period)} className="text-sm text-blue-600">{t('rep.close')}</button>}
+                        ? <button disabled={readOnly} onClick={() => reopenPeriod(m.period)} className="text-sm text-blue-600">{t('rep.reopen')}</button>
+                        : <button disabled={readOnly} onClick={() => closePeriod(m.period)} className="text-sm text-blue-600">{t('rep.close')}</button>}
                     </td>
                   </tr>
                 ))}

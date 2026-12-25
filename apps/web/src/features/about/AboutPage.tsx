@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useI18n, type TKey } from '../../i18n';
 import { releases, currentVersion, type Release, isBetaVersion } from '../../app/releaseNotes';
@@ -8,7 +8,7 @@ import { LicenseSummary } from '../license/LicensePage';
 import { Card, BTN, errorMessage } from '../accounting/shared';
 import { BTN_PRIMARY } from '../accounting/shared';
 import { RefreshCw, Download } from 'lucide-react';
-import wechatSupportQr from '../../assets/wechat-support.jpg';
+import { CommercialTerms } from '../license/CommercialTerms';
 
 const buildVersion = import.meta.env.VITE_APP_VERSION || currentVersion;
 const betaBuild = isBetaVersion(buildVersion);
@@ -30,20 +30,10 @@ export function AboutPage() {
       <UpdateCard />
       <h2 className="text-base font-semibold mt-6 mb-3">{t('about.licenseTitle')}</h2>
       <Card className="p-5">
-        {licenseQuery.data?.valid ? <LicenseSummary status={licenseQuery.data} /> : <p className="text-sm text-gray-500">{t('license.missing')}</p>}
+        {licenseQuery.data ? <LicenseSummary status={licenseQuery.data} /> : <p className="text-sm text-gray-500">{t('common.loading')}</p>}
       </Card>
 
-      <Card className="p-4 mt-3 max-w-md">
-        <div className="flex items-center gap-4">
-          <p className="text-xs text-gray-600 dark:text-gray-300 flex-1">{t('license.contact')}</p>
-          <div className="shrink-0 text-center">
-            <div className="h-32 w-32 flex items-center justify-center rounded-md border border-gray-200 bg-white dark:border-gray-800">
-              <img src={wechatSupportQr} alt={t('contact.support')} className="max-h-full max-w-full object-contain" />
-            </div>
-            <p className="mt-1.5 text-xs text-gray-500">{t('contact.support')}</p>
-          </div>
-        </div>
-      </Card>
+      <div className="mt-4"><CommercialTerms /></div>
 
       <h2 className="text-base font-semibold mt-6 mb-3">{t('auth.resetCodeTitle')}</h2>
       <ResetCodeCard />
@@ -131,6 +121,9 @@ function UpdateCard() {
   const [checking, setChecking] = useState(false);
   const [beta, setBeta] = useState(betaUpdatesEnabled);
   const [progress, setProgress] = useState<{ percent: number; ready?: boolean; error?: string } | null>(null);
+  const inFlight = useRef(false);
+  const unsubscribe = useRef<(() => void) | null>(null);
+  useEffect(() => () => unsubscribe.current?.(), []);
   const updater = (window as any).taxfoldUpdate as
     | { downloadAndInstall: (beta: boolean) => Promise<{ started: boolean; error?: string }>; onProgress: (cb: (e: any) => void) => () => void }
     | undefined;
@@ -148,21 +141,28 @@ function UpdateCard() {
     try { qc.setQueryData(['update-check'], await updateApi.check(true, checked)); } catch {} finally { setChecking(false); }
   };
   const install = async () => {
-    if (!data?.has_update) return;
+    if (!data?.has_update || inFlight.current) return;
     if (!updater) {
       // Running outside the desktop app (development in a browser): fall back to the release page.
       window.open(data.page_url, '_blank');
       return;
     }
-    const off = updater.onProgress(setProgress);
+    inFlight.current = true;
+    unsubscribe.current?.();
+    const off = updater.onProgress(event => setProgress(previous => event.error ? event : {
+      ...event, percent: Math.max(previous?.percent || 0, event.percent || 0),
+    }));
+    unsubscribe.current = off;
     setProgress({ percent: 0 });
     try {
       const r = await updater.downloadAndInstall(beta);
-      if (!r.started) { setProgress({ percent: 0, error: r.error }); off(); }
+      if (!r.started) { setProgress({ percent: 0, error: r.error || t('upd.upToDate') }); off(); inFlight.current = false; }
+      else if ((r as { ready?: boolean }).ready) setProgress({ percent: 100, ready: true });
       // On success the main process restarts the app into the installer; no further action here.
     } catch (e) {
       setProgress({ percent: 0, error: e instanceof Error ? e.message : String(e) });
       off();
+      inFlight.current = false;
     }
   };
   const checked = data && data.checked_at ? new Date(data.checked_at).toLocaleString() : '';
