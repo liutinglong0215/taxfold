@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useI18n, type TKey } from '../../i18n';
 import { releases, currentVersion, type Release } from '../../app/releaseNotes';
-import { auth, license } from '../../lib/api';
+import { auth, license, update as updateApi } from '../../lib/api';
 import { LicenseSummary } from '../license/LicensePage';
 import { Card, BTN, errorMessage } from '../accounting/shared';
+import { BTN_PRIMARY } from '../accounting/shared';
+import { RefreshCw, Download } from 'lucide-react';
 
 const buildVersion = import.meta.env.VITE_APP_VERSION || currentVersion;
 
@@ -22,6 +24,7 @@ export function AboutPage() {
       <h1 className="text-xl font-bold">{t('about.title')}</h1>
       <p className="text-sm text-gray-500 mt-1">{t('about.version')} v{buildVersion}</p>
 
+      <UpdateCard />
       <h2 className="text-base font-semibold mt-6 mb-3">{t('about.licenseTitle')}</h2>
       <Card className="p-5">
         {licenseQuery.data?.valid ? <LicenseSummary status={licenseQuery.data} /> : <p className="text-sm text-gray-500">{t('license.missing')}</p>}
@@ -107,5 +110,80 @@ export function WhatsNewDialog({ release, onClose }: { release: Release; onClose
         </div>
       </div>
     </div>
+  );
+}
+function UpdateCard() {
+  const { t, tf } = useI18n();
+  const [checking, setChecking] = useState(false);
+  const [progress, setProgress] = useState<{ percent: number; ready?: boolean; error?: string } | null>(null);
+  const updater = (window as any).taxfoldUpdate as
+    | { downloadAndInstall: () => Promise<{ started: boolean; error?: string }>; onProgress: (cb: (e: any) => void) => () => void }
+    | undefined;
+  const { data, refetch } = useQuery({
+    queryKey: ['update-check'], queryFn: updateApi.check, retry: false, refetchOnWindowFocus: false,
+    staleTime: 6 * 60 * 60 * 1000, refetchInterval: 6 * 60 * 60 * 1000,
+  });
+  const checkNow = async () => {
+    setChecking(true);
+    try { await refetch(); } catch {} finally { setChecking(false); }
+  };
+  const install = async () => {
+    if (!data?.has_update) return;
+    if (!updater) {
+      // Running outside the desktop app (development in a browser): fall back to the release page.
+      window.open(data.page_url, '_blank');
+      return;
+    }
+    const off = updater.onProgress(setProgress);
+    setProgress({ percent: 0 });
+    try {
+      const r = await updater.downloadAndInstall();
+      if (!r.started) { setProgress({ percent: 0, error: r.error }); off(); }
+      // On success the main process restarts the app into the installer; no further action here.
+    } catch (e) {
+      setProgress({ percent: 0, error: e instanceof Error ? e.message : String(e) });
+      off();
+    }
+  };
+  const checked = data && data.checked_at ? new Date(data.checked_at).toLocaleString() : '';
+  return (
+    <Card className="p-5 mt-6">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <h2 className="text-base font-semibold">{t('upd.title')}</h2>
+        <button onClick={checkNow} disabled={checking} className={`${BTN} flex items-center gap-2`}>
+          <RefreshCw size={14} className={checking ? 'animate-spin' : ''} />{checking ? t('upd.checking') : t('upd.checkNow')}
+        </button>
+      </div>
+      <p className="text-xs text-gray-500 mt-1 mb-3">{t('upd.autoHint')}</p>
+      {data && !data.ok && <p className="text-sm text-red-600 mb-2">{t('upd.failed')}</p>}
+      {data?.ok && (
+        <div className={`text-sm rounded-lg p-3 mb-3 ${data.has_update ? 'bg-amber-50 text-amber-800 dark:bg-amber-900/20 dark:text-amber-200' : 'bg-green-50 text-green-800 dark:bg-green-900/20 dark:text-green-200'}`}>
+          {data.has_update ? tf('upd.available', { v: data.latest || '' }) : t('upd.upToDate')}
+          <span className="ml-3 font-mono text-xs">{t('upd.current')} {data.current} · {t('upd.latest')} {data.latest}</span>
+        </div>
+      )}
+      {data?.has_update && (
+        <>
+          {data.notes && (
+            <div className="mb-3">
+              <div className="text-xs text-gray-500 mb-1">{t('upd.notes')}</div>
+              <pre className="text-xs whitespace-pre-wrap font-sans text-gray-600 dark:text-gray-400 max-h-40 overflow-y-auto">{data.notes}</pre>
+            </div>
+          )}
+          <button onClick={install} disabled={!!progress && !progress.error}
+            className={`${BTN_PRIMARY} flex items-center gap-2 disabled:opacity-70`}>
+            <Download size={14} className={progress && !progress.error && !progress.ready ? 'animate-pulse' : ''} />
+            {progress?.ready ? t('upd.ready') : progress && !progress.error ? tf('upd.downloading', { pct: progress.percent }) : t('upd.install')}
+          </button>
+          {progress?.error && <p className="text-sm text-red-600 mt-2">{tf('upd.installFailed', { msg: progress.error })}</p>}
+          {progress && !progress.error && !progress.ready && (
+            <div className="mt-3 h-1.5 rounded bg-gray-200 dark:bg-gray-700 overflow-hidden">
+              <div className="h-full bg-blue-600 transition-all" style={{ width: `${progress.percent}%` }} />
+            </div>
+          )}
+        </>
+      )}
+      <p className="text-xs text-gray-400 mt-3">{data ? tf('upd.lastChecked', { time: checked }) : t('upd.never')}</p>
+    </Card>
   );
 }

@@ -341,6 +341,18 @@ export const maintenance = {
   },
 };
 
+// ── Update check ──────────────────────────────────────────────────────────────
+
+export type UpdateCheck = {
+  ok: boolean; current: string; checked_at: string; page_url: string;
+  latest?: string; name?: string; notes?: string; published_at?: string; has_update?: boolean;
+  download_url?: string | null; download_name?: string | null; download_size?: number | null;
+};
+
+export const update = {
+  check: () => request<UpdateCheck>('/update/check'),
+};
+
 // ── License ───────────────────────────────────────────────────────────────────
 export type LicenseStatus = {
   valid: boolean;

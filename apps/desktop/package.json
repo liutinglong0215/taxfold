@@ -1,7 +1,7 @@
 {
   "name": "taxfold-desktop",
   "productName": "Taxfold",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "private": true,
   "description": "Taxfold desktop application",
   "author": "Taxfold",
@@ -27,14 +27,29 @@
       "output": "release"
     },
     "files": [
-      "main.cjs"
+    "main.cjs",
+    "preload.cjs"
     ],
+  "publish": {
+    "provider": "github",
+    "owner": "liutinglong0215",
+    "repo": "taxfold"
+  },
+  "artifactName": "Taxfold-Setup-${version}.${ext}",
     "extraResources": [
-      { "from": "backend-dist/TaxfoldAPI", "to": "backend/TaxfoldAPI" },
-      { "from": "../web/dist", "to": "web-dist" }
+      {
+        "from": "backend-dist/TaxfoldAPI",
+        "to": "backend/TaxfoldAPI"
+      },
+      {
+        "from": "../web/dist",
+        "to": "web-dist"
+      }
     ],
     "win": {
-      "target": ["nsis"],
+      "target": [
+        "nsis"
+      ],
       "icon": "build/icon.ico"
     },
     "nsis": {
@@ -43,13 +58,22 @@
       "include": "build/installer.nsh"
     },
     "mac": {
-      "target": ["dmg", "zip"],
+      "target": [
+        "dmg",
+        "zip"
+      ],
       "icon": "build/icon.png",
       "category": "public.app-category.finance",
       "identity": "-",
       "extraResources": [
-        { "from": "build/icon.png", "to": "icon.png" }
+        {
+          "from": "build/icon.png",
+          "to": "icon.png"
+        }
       ]
     }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }

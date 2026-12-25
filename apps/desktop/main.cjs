@@ -1,4 +1,5 @@
-const { app, BrowserWindow, dialog } = require('electron');
+const { app, BrowserWindow, dialog, shell } = require('electron');
+const { ipcMain } = require('electron');
 const { spawn } = require('child_process');
 const fs = require('fs');
 const net = require('net');
@@ -88,6 +89,7 @@ function createWindow(url) {
     height: 800,
     title: 'Taxfold',
     icon: path.join(__dirname, 'build', ICON_FILE),
+    webPreferences: { preload: path.join(__dirname, 'preload.cjs') },
     autoHideMenuBar: true,
   });
   // The web page sets its own <title>; keep the product name in the title bar and taskbar.
@@ -97,11 +99,51 @@ function createWindow(url) {
   win.webContents.on('will-navigate', (event, target) => {
     if (!isAppUrl(target)) event.preventDefault();
   });
-  // Export opens the download in a new tab; only same-origin popups are allowed.
-  win.webContents.setWindowOpenHandler(({ url: target }) => ({ action: isAppUrl(target) ? 'allow' : 'deny' }));
+  // Export opens the download in a new tab (same-origin popups only). Links to other sites, such as the
+  // GitHub release page, open in the system browser instead of a new app window.
+  win.webContents.setWindowOpenHandler(({ url: target }) => {
+    if (isAppUrl(target)) return { action: 'allow' };
+    if (/^https?:\/\//i.test(target)) shell.openExternal(target);
+    return { action: 'deny' };
+  });
 
   win.loadURL(url);
+  setupAutoUpdater(win);
   return win;
+}
+
+// In-app updates: the page finds out that a newer release exists (through the backend) and then asks
+// the main process to download it. When the download completes the app restarts into the installer.
+function setupAutoUpdater(win) {
+  if (!app.isPackaged) return;
+  let autoUpdater;
+  try {
+    ({ autoUpdater } = require('electron-updater'));
+  } catch (e) {
+    log(`auto updater unavailable: ${e}`);
+    return;
+  }
+  const send = (channel, payload) => {
+    if (!win.isDestroyed()) win.webContents.send(channel, payload);
+  };
+  autoUpdater.logger = null;
+  autoUpdater.autoDownload = false;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.on('download-progress', (p) => send('update:progress', { percent: Math.round(p.percent || 0) }));
+  autoUpdater.on('update-downloaded', () => {
+    send('update:progress', { percent: 100, ready: true });
+    // Give the page a moment to show the message, then quit into the installer.
+    setTimeout(() => autoUpdater.quitAndInstall(true, true), 800);
+  });
+  autoUpdater.on('error', (e) => send('update:progress', { error: String(e && e.message ? e.message : e) }));
+  ipcMain.handle('update:download', () => {
+    try {
+      autoUpdater.setFeedURL({ provider: 'github', owner: 'liutinglong0215', repo: 'taxfold' });
+      return autoUpdater.downloadUpdate().then(() => ({ started: true }));
+    } catch (e) {
+      return { started: false, error: String(e && e.message ? e.message : e) };
+    }
+  });
 }
 
 async function startBackend() {

@@ -4,6 +4,13 @@ export type Release = { version: string; date: string; changes: ReleaseNote[] };
 // 新版本发布时在这里最上面加一条，并把 apps/desktop/package.json 的 version 改成相同的版本号。
 export const releases: Release[] = [
   {
+    version: '1.5.1',
+    date: '2026-12-25',
+    changes: [
+      { zh: '新增检查更新：启动时检查一次，之后每 6 小时自动检查有没有新版本，也可以在“关于”页手动检查。发现新版本时侧边栏和“关于”页会提示，点击“立即更新并重启”即可自动下载、重启并完成安装', en: 'Added update checks: the app looks for a newer release when it starts and then every 6 hours, or on demand from the About page. When one is available the sidebar and About page say so, and "Update and restart" downloads it, restarts and installs it for you' },
+    ],
+  },
+  {
     version: '1.5.0',
     date: '2026-12-25',
     changes: [

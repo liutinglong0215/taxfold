@@ -1,10 +1,10 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate, NavLink, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, NavLink, Link, useNavigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from './AuthContext';
 import { I18nProvider, useI18n } from '../i18n';
 import { LangSwitch } from './LangSwitch';
-import { license } from '../lib/api';
+import { license, update as updateApi } from '../lib/api';
 import { LicensePage } from '../features/license/LicensePage';
 import { LoginPage } from '../features/auth/LoginPage';
 import { RegisterPage } from '../features/auth/RegisterPage';
@@ -45,8 +45,13 @@ function readSeenVersion(): string | null {
 
 function Nav() {
   const { workspace, logout } = useAuth();
-  const { t } = useI18n();
+  const { t, tf } = useI18n();
   const navigate = useNavigate();
+  // Checked once when the app opens and then every 6 hours; only reports, never downloads.
+  const updateQuery = useQuery({
+    queryKey: ['update-check'], queryFn: updateApi.check, retry: false, refetchOnWindowFocus: false,
+    staleTime: 6 * 60 * 60 * 1000, refetchInterval: 6 * 60 * 60 * 1000,
+  });
   const licenseQuery = useQuery({
     queryKey: ['license'], queryFn: license.status, retry: false, refetchOnWindowFocus: false, staleTime: 60_000,
   });
@@ -103,8 +108,15 @@ function Nav() {
           <LangSwitch />
           <NavLink to="/about" className={({ isActive }) => `w-full flex items-center justify-between px-3 py-2 text-sm rounded-md ${isActive ? 'bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100' : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'}`}>
             <span className="flex items-center gap-2"><Info size={16} />{t('nav.about')}</span>
-            <span className="text-xs text-gray-400">v{buildVersion}</span>
+            <span className={`text-xs ${updateQuery.data?.has_update ? 'px-1.5 py-0.5 rounded bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' : 'text-gray-400'}`}>
+              {updateQuery.data?.has_update ? t('nav.update') : `v${buildVersion}`}
+            </span>
           </NavLink>
+          {updateQuery.data?.has_update && (
+            <Link to="/about" className="block mx-3 px-3 py-2 text-xs rounded-md bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300">
+              {tf('upd.available', { v: updateQuery.data.latest! })}
+            </Link>
+          )}
           <button onClick={toggleDark} className="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-md">
             {dark ? <Sun size={16} /> : <Moon size={16} />}
             {dark ? t('nav.light') : t('nav.dark')}
