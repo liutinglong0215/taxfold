@@ -1,0 +1,159 @@
+{
+  "version": "1.2.3-beta",
+  "passed": 24,
+  "checks": [
+    {
+      "check": "seeded_integer_cent_journal_matches_all_reports_and_ledgers",
+      "parameters": []
+    },
+    {
+      "check": "credit_only_inactive_account_remains_visible",
+      "parameters": []
+    },
+    {
+      "check": "subaccount_inherits_parent_direction_and_rejects_category_conflict",
+      "parameters": []
+    },
+    {
+      "check": "depreciation_last_month_absorbs_rounding_and_life_ends",
+      "parameters": [
+        "100.00",
+        "0",
+        [
+          "33.33",
+          "33.33",
+          "33.34"
+        ]
+      ]
+    },
+    {
+      "check": "depreciation_last_month_absorbs_rounding_and_life_ends",
+      "parameters": [
+        "100.00",
+        "0.05",
+        [
+          "31.67",
+          "31.67",
+          "31.66"
+        ]
+      ]
+    },
+    {
+      "check": "depreciation_cannot_start_before_purchase_month",
+      "parameters": []
+    },
+    {
+      "check": "reversed_range_and_malformed_rule_are_rejected",
+      "parameters": []
+    },
+    {
+      "check": "balance_trace_ignores_irrelevant_profit_start_date",
+      "parameters": []
+    },
+    {
+      "check": "large_amount_is_rejected_instead_of_losing_cents",
+      "parameters": []
+    },
+    {
+      "check": "taxable_surcharge_base_and_nonfinite_rate_validation",
+      "parameters": []
+    },
+    {
+      "check": "invalid_asset_rate_is_validation_error_not_server_error",
+      "parameters": [
+        "NaN"
+      ]
+    },
+    {
+      "check": "invalid_asset_rate_is_validation_error_not_server_error",
+      "parameters": [
+        "Infinity"
+      ]
+    },
+    {
+      "check": "invalid_asset_rate_is_validation_error_not_server_error",
+      "parameters": [
+        "-Infinity"
+      ]
+    },
+    {
+      "check": "invalid_asset_rate_is_validation_error_not_server_error",
+      "parameters": [
+        "abc"
+      ]
+    },
+    {
+      "check": "income_tax_brackets_against_explicit_threshold_oracle",
+      "parameters": [
+        "0",
+        "0.00"
+      ]
+    },
+    {
+      "check": "income_tax_brackets_against_explicit_threshold_oracle",
+      "parameters": [
+        "30000",
+        "1500.00"
+      ]
+    },
+    {
+      "check": "income_tax_brackets_against_explicit_threshold_oracle",
+      "parameters": [
+        "30000.01",
+        "1500.00"
+      ]
+    },
+    {
+      "check": "income_tax_brackets_against_explicit_threshold_oracle",
+      "parameters": [
+        "90000",
+        "7500.00"
+      ]
+    },
+    {
+      "check": "income_tax_brackets_against_explicit_threshold_oracle",
+      "parameters": [
+        "90000.01",
+        "7500.00"
+      ]
+    },
+    {
+      "check": "income_tax_brackets_against_explicit_threshold_oracle",
+      "parameters": [
+        "100000",
+        "9500.00"
+      ]
+    },
+    {
+      "check": "income_tax_brackets_against_explicit_threshold_oracle",
+      "parameters": [
+        "100000.01",
+        "9500.00"
+      ]
+    },
+    {
+      "check": "income_tax_brackets_against_explicit_threshold_oracle",
+      "parameters": [
+        "300000",
+        "49500.00"
+      ]
+    },
+    {
+      "check": "income_tax_brackets_against_explicit_threshold_oracle",
+      "parameters": [
+        "500000",
+        "109500.00"
+      ]
+    },
+    {
+      "check": "income_tax_brackets_against_explicit_threshold_oracle",
+      "parameters": [
+        "500000.01",
+        "109500.00"
+      ]
+    }
+  ],
+  "oracle": "integer-cent journal: 72 postings, 3 reporting intervals; explicit tax thresholds and depreciation schedules",
+  "limits": "Synthetic inputs only; not external accounting or tax-policy certification.",
+  "backend_sha256": "ce33c6901b703a2614e4d592f55440881853e74ad93bf46570c6b7688a0b17cf"
+}

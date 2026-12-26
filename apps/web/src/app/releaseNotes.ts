@@ -7,6 +7,14 @@ export function isBetaVersion(version: string): boolean {
 
 export const releases: Release[] = [
   {
+    version: '1.2.3-beta', date: '2026-12-26', beta: true,
+    changes: [
+      {zh:'修复自动更新缺少 app-update.yml 时下载失败；目录打包及安装包均包含更新配置',en:'Include updater configuration in directory builds and installers to fix missing app-update.yml download failures'},
+      {zh:'更新配置缺失时在用户目录恢复，保留已有配置；补充真实更新组件下载、缓存、校验和重试测试',en:'Recover missing configuration in the user profile while preserving existing settings; validate real updater downloads, cache, checksums and retries'},
+      {zh:'保留中文PDF识别及原件重新解析修复；受影响旧版请手动覆盖安装本版一次',en:'Keep Chinese PDF extraction and re-extraction fixes; affected older builds require one manual installer update'},
+    ],
+  },
+  {
     version: '1.2.2-beta', date: '2026-12-26', beta: true,
     changes: [
       {zh:'修复中文电子发票PDF字段为空：按版面关联标签与数值，兼容分散字符、合计金额和购销双方名称',en:'Read Chinese invoice PDFs by page layout, including spaced labels, totals and buyer/seller names'},

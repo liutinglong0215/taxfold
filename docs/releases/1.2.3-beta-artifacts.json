@@ -1,0 +1,54 @@
+{
+  "version": "1.2.3-beta",
+  "status": "local candidate; not published to Releases",
+  "platform": "Windows x64",
+  "file": "Taxfold-Setup-1.2.3-beta.exe",
+  "bytes": 214372293,
+  "sha256": "0f73acd651111d4d487d3ef8a0e444e670aaaebdab5a837379afe3e1bf81decc",
+  "sha512": "aw92Oc55EdgFyG0BWp+EXS7Mi+SgyU8GKTm8NfMLl9LnNsvddzkIzeTbwFK/m77Y1zyVmcxSro3oKqZ3HOIewQ==",
+  "backend_sha256": "ce33c6901b703a2614e4d592f55440881853e74ad93bf46570c6b7688a0b17cf",
+  "passed": 5,
+  "checks": [
+    "installer ASAR matches the accepted app, version and current desktop source",
+    "installer includes usable app-update.yml with the expected repository, channel and updater cache",
+    "installer backend matches source build and all binary acceptance reports",
+    "every installed web resource matches the final build and accepted unpacked directory",
+    "Beta update metadata matches installer version, exact size and SHA512"
+  ],
+  "web_files": [
+    {
+      "name": "assets/index-CwV_OAzk.js",
+      "sha256": "ce203e095964ed3dee9ebc5d861d2a44825cfd7f2b24953760b46cebcb68a9e9"
+    },
+    {
+      "name": "assets/index-DwCylNI3.css",
+      "sha256": "0fa8dd20072d57f586b0937ee5e440dd6570fed3d09faf50bba91c07a2a2d8d6"
+    },
+    {
+      "name": "index.html",
+      "sha256": "3e0668e77423af6f26576f5f8635a614fdb1a651368a78bb5767232deddb67c0"
+    }
+  ],
+  "assets": [
+    {
+      "name": "beta.yml",
+      "bytes": 358,
+      "sha256": "fb1df5fc77b96d0f0356857a10fab4d5698efc2b17201dce5bd7752cd4318259"
+    },
+    {
+      "name": "Taxfold-Setup-1.2.3-beta.exe",
+      "bytes": 214372293,
+      "sha256": "0f73acd651111d4d487d3ef8a0e444e670aaaebdab5a837379afe3e1bf81decc"
+    },
+    {
+      "name": "Taxfold-Setup-1.2.3-beta.exe.blockmap",
+      "bytes": 223097,
+      "sha256": "24ff9303d9ae518c69009858cb80b5b5b014c2b97484740f1ddcf5d5ab342fda"
+    },
+    {
+      "name": "Taxfold-Setup-1.2.3-beta.exe.sha256",
+      "bytes": 95,
+      "sha256": "4ddff9ac7acc459c00435f2436f2f570338d37103426e28971be933118b3f5d4"
+    }
+  ]
+}

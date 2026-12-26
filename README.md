@@ -21,9 +21,9 @@ Taxfold 面向需要核对订单、收款和银行流水的小微企业经营者
 
 **当前正式版：1.1.0**。场景化对账、报表金额追溯、月末检查、开始使用向导和财务资料批量导出均已交付。[能力与版本清单](docs/product/capabilities.json)列出范围；[1.1.0 更新说明](docs/releases/1.1.0.md)列出核算及体验修复。
 
-**最新测试版：[1.2.2-beta](https://github.com/liutinglong0215/taxfold/releases/tag/v1.2.2-beta)**。修复中文电子发票PDF字段为空，支持按版面取值、扫描PDF本地OCR和旧原件重新解析；星号税额保留人工复核。保留此前财务工作台、登录到期自动退出和更新错误提示。[本版更新](docs/releases/1.2.2-beta.md) · [本版验收](docs/verification/1.2.2-beta.md) · [功能与操作说明](docs/product/finance-workspace.md)。正式版保持1.1.0。
+**最新测试版：[1.2.3-beta](https://github.com/liutinglong0215/taxfold/releases/tag/v1.2.3-beta)**。修复自动更新缺少配置导致下载失败，补齐安装包更新配置并增加缺失恢复。保留中文PDF识别、扫描件本地OCR和旧原件重新解析。[本版更新](docs/releases/1.2.3-beta.md) · [本版验收](docs/verification/1.2.3-beta.md)。正式版保持1.1.0。
 
-1.2.2-beta 验收：后端 **266 项**、前端 **45 项**、桌面回归 **13 项**通过，另验证最终编译程序的金额、业务工作流、旧库升级与中文PDF提取。[查看测试版完整结果](docs/verification/1.2.2-beta.md)。各版既有验收独立保存在[验收索引](docs/verification/README.md)。
+出现`app-update.yml`缺失错误的旧版，请从本版Release下载安装包并覆盖安装一次，无需先卸载。旧版的自动下载故障需要通过手动安装本版修复。[此前PDF及财务验收](docs/verification/1.2.2-beta.md)独立保留。
 
 ![Taxfold 总览](docs/screenshots/dashboard.png)
 
@@ -49,7 +49,7 @@ Taxfold 面向需要核对订单、收款和银行流水的小微企业经营者
 
 ## 下载与试用
 
-1. 体验财务工作台及最新修复可下载 [1.2.2-beta 测试版](https://github.com/liutinglong0215/taxfold/releases/tag/v1.2.2-beta)；日常正式版下载 [1.1.0 正式版](https://github.com/liutinglong0215/taxfold/releases/tag/v1.1.0)。[1.0.0](https://github.com/liutinglong0215/taxfold/releases/tag/v1.0.0) 保留作为基础版本。
+1. 体验财务工作台及最新修复可下载 [1.2.3-beta 测试版](https://github.com/liutinglong0215/taxfold/releases/tag/v1.2.3-beta)；日常正式版下载 [1.1.0 正式版](https://github.com/liutinglong0215/taxfold/releases/tag/v1.1.0)。[1.0.0](https://github.com/liutinglong0215/taxfold/releases/tag/v1.0.0) 保留作为基础版本。
 2. 双击安装。安装后可以完全离线使用，不需要另外安装 Python 或 Node.js。
 3. 从本机第一次打开软件起可以**免费试用 30 天**，试用期内全部功能可用，侧边栏会显示剩余天数。
 4. 试用结束后进入历史资料只读模式，仍可查看、导出 Excel/CSV 和备份；新增、修改和重新计算需有效授权。标准价 **¥299/年 · 单台电脑**，详见[价格与服务](#价格与服务)。

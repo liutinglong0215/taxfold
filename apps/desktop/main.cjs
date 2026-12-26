@@ -5,6 +5,7 @@ const fs = require('fs');
 const net = require('net');
 const path = require('path');
 const { downloadUpdate } = require('./update-download.cjs');
+const { configureUpdatePath } = require('./update-config.cjs');
 const { loadRenderer } = require('./renderer-load.cjs');
 
 const BACKEND_START_TIMEOUT_MS = 60000;
@@ -162,6 +163,7 @@ function setupAutoUpdater(win) {
   autoUpdater.on('error', (e) => send('update:progress', { error: String(e && e.message ? e.message : e) }));
   ipcMain.handle('update:download', async (_event, opts) => {
     try {
+      configureUpdatePath(autoUpdater, process.resourcesPath, app.getPath('userData'));
       return await downloadUpdate(autoUpdater, Boolean(opts && opts.beta));
     } catch (e) {
       return { started: false, error: String(e && e.message ? e.message : e) };

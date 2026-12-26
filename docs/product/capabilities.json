@@ -18,7 +18,8 @@
     "1.1.0",
     "1.2.0-beta",
     "1.2.1-beta",
-    "1.2.2-beta"
+    "1.2.2-beta",
+    "1.2.3-beta"
   ],
   "capabilities": [
     {
@@ -121,6 +122,12 @@
       "version": "1.2.2-beta",
       "status": "released_prerelease",
       "evidence": "docs/verification/1.2.2-beta.md"
+    },
+    {
+      "name": "目录及安装包更新配置、缺失配置恢复与真实更新下载验收",
+      "status": "prerelease",
+      "version": "1.2.3-beta",
+      "evidence": "docs/verification/1.2.3-beta.md"
     }
   ],
   "boundaries": [
@@ -132,5 +139,5 @@
     "单项及汇总金额绝对值须小于1万亿元；组合匹配有搜索上限，多解保留人工复核"
   ],
   "latest_stable": "1.1.0",
-  "latest_prerelease": "1.2.2-beta"
+  "latest_prerelease": "1.2.3-beta"
 }

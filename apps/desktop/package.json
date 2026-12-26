@@ -1,7 +1,7 @@
 {
   "name": "taxfold-desktop",
   "productName": "Taxfold",
-  "version": "1.2.2-beta",
+  "version": "1.2.3-beta",
   "private": true,
   "description": "Taxfold desktop application",
   "author": "Taxfold",
@@ -31,8 +31,10 @@
       "main.cjs",
       "preload.cjs",
       "renderer-load.cjs",
-      "update-download.cjs"
+      "update-download.cjs",
+      "update-config.cjs"
     ],
+    "afterPack": "scripts/after-pack.cjs",
     "publish": {
       "provider": "github",
       "owner": "liutinglong0215",

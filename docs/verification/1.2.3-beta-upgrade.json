@@ -1,0 +1,15 @@
+{
+  "version": "1.2.3-beta",
+  "passed": 6,
+  "checks": [
+    "legacy reports and exact 100.01 sale survive the real 1.1.0 database upgrade",
+    "legacy voucher stays posted with its original ID and number",
+    "new operation tables start empty without fabricating legacy allocations",
+    "existing original files remain unchanged",
+    "pre-upgrade archive contains the unmodified legacy schema, voucher and original file",
+    "a second candidate startup does not repeat the schema upgrade snapshot"
+  ],
+  "data": "isolated synthetic profile only",
+  "old_backend_sha256": "12b0e080fe0864f9c45ae86436cb8e4352ef865a8108f5a7d4b7e47183822a9d",
+  "backend_sha256": "ce33c6901b703a2614e4d592f55440881853e74ad93bf46570c6b7688a0b17cf"
+}

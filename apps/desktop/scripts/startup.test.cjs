@@ -12,6 +12,7 @@ function load() {
     if (id === 'electron') return { app, BrowserWindow: {}, ipcMain: { handle() {} }, dialog: { showErrorBox() { calls.errors++; } }, shell: {} };
     if (id === 'electron-updater') throw new Error('missing updater for test');
     if (id === './update-download.cjs') return { downloadUpdate() {} };
+    if (id === './update-config.cjs') return require('../update-config.cjs');
     if (id === './renderer-load.cjs') return require('../renderer-load.cjs');
     return require(id);
   }, process: { platform: process.platform, env: { TAXFOLD_USER_DATA_DIR: path.join(os.tmpdir(), 'taxfold-isolated-profile') } }, __dirname: path.join(__dirname,'..'), fetch: async () => ({ ok: true }), setTimeout, clearTimeout };
