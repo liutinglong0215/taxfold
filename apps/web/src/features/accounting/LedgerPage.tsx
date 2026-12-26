@@ -1,6 +1,8 @@
 import { useReadOnly } from '../../app/useReadOnly';
 import { useEffect, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router-dom';
+import { VoucherTrace } from './TracePanel';
 import { Plus } from 'lucide-react';
 import { Modal, BTN, errorMessage } from './shared';
 import { useAuth } from '../../app/AuthContext';
@@ -17,7 +19,9 @@ export function LedgerPage() {
   const readOnly = useReadOnly();
   const qc = useQueryClient();
   const wsId = workspace!.id;
-  const [range, setRange] = useState({ start: monthStart(), end: today() });
+  const [search] = useSearchParams();
+  const [voucherTrace, setVoucherTrace] = useState<string | null>(null);
+  const [range, setRange] = useState({ start: search.get('start') || monthStart(), end: search.get('end') || today() });
   const [detailId, setDetailId] = useState<string | null>(null);
   const [newAccount, setNewAccount] = useState({ code: '', name: '', category: 'expense' });
   const [error, setError] = useState('');
@@ -50,6 +54,7 @@ export function LedgerPage() {
           <button onClick={() => setByAux(v => !v)} className={BTN}>{t('led.auxiliary')}</button>
         </div>
       </div>
+      {voucherTrace && <VoucherTrace id={voucherTrace} onClose={() => setVoucherTrace(null)} />}
       {error && <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 text-red-700 text-sm rounded-lg">{error}</div>}
       {showOpening && <OpeningBalancesModal wsId={wsId} onClose={() => setShowOpening(false)}
         onSaved={() => { setShowOpening(false); qc.invalidateQueries({ queryKey: ['ledger', wsId] }); qc.invalidateQueries({ queryKey: ['balance', wsId] }); }} onError={setError} />}
@@ -80,7 +85,7 @@ export function LedgerPage() {
             <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
               {detail?.items?.map((l: any) => (
                 <tr key={l.line_id}>
-                  <td className={TD}>{l.voucher_date}</td><td className={TD}>{l.voucher_no}</td><td className={TD}>{l.summary}</td>
+                  <td className={TD}>{l.voucher_date}</td><td className={TD}><button className="text-blue-600 underline" onClick={() => setVoucherTrace(l.voucher_id)}>{l.voucher_no}</button></td><td className={TD}>{l.summary}</td>
                   <td className={`${TD} text-right font-mono`}>{num(l.debit) ? l.debit : ''}</td>
                   <td className={`${TD} text-right font-mono`}>{num(l.credit) ? l.credit : ''}</td>
                 </tr>

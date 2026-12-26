@@ -1,0 +1,112 @@
+{
+  "scope": "current development source; pending release",
+  "data": "isolated synthetic 2026 workspace only",
+  "renderer": "Electron webContents.capturePage",
+  "interaction_checks": [
+    "choose settlement scenario; verify download links and 3-day tolerance",
+    "open month-end review for 2026-12; verify review warnings",
+    "open income amount 119500.00; verify contribution rows",
+    "open January source voucher; verify both original rows with reference DEMO-202601"
+  ],
+  "pages": [
+    {
+      "page": "dashboard",
+      "file": "docs/screenshots/dashboard.png",
+      "width": 1800,
+      "height": 1140,
+      "sha256": "4939c1f23007e6ede0ad194f406b63998275f79a75bf0364a406fbf55fbd16df"
+    },
+    {
+      "page": "datasets",
+      "file": "docs/screenshots/datasets.png",
+      "width": 1800,
+      "height": 1140,
+      "sha256": "cf08e153b96f879419757e55e4309775bed98b97b4794411a5eda6100660c1ae"
+    },
+    {
+      "page": "reconciliation",
+      "file": "docs/screenshots/reconciliation.png",
+      "width": 1800,
+      "height": 1140,
+      "sha256": "ab4f53afaaf9465d8674438cb6659bb5186a57b41eff7af5069279e777f2ff39"
+    },
+    {
+      "page": "discrepancies",
+      "file": "docs/screenshots/discrepancies.png",
+      "width": 1800,
+      "height": 1140,
+      "sha256": "94dd0c8bc6f3ef9e82c929522e187f05cc451f81c077f70cb36b0a5f969d2763"
+    },
+    {
+      "page": "vouchers",
+      "file": "docs/screenshots/vouchers.png",
+      "width": 1800,
+      "height": 1140,
+      "sha256": "6e5646c81221a44d66d58beccd677046e68587cbe9cf5277aec821e332c01130"
+    },
+    {
+      "page": "ledger",
+      "file": "docs/screenshots/ledger.png",
+      "width": 1800,
+      "height": 1140,
+      "sha256": "65ca6d0796ff7025966676ee1cc3d8ee028f9bfd91e4371ec899a664fd970581"
+    },
+    {
+      "page": "reports",
+      "file": "docs/screenshots/reports.png",
+      "width": 1800,
+      "height": 1140,
+      "sha256": "c6d33b51a4eb2a26d152f3889e41b5e12ba1552de182770871b86fcc6ea08169"
+    },
+    {
+      "page": "tax",
+      "file": "docs/screenshots/tax.png",
+      "width": 1800,
+      "height": 1140,
+      "sha256": "3890bd4f07421eeb87df8ce6eb0515af6d3763015e3ee87a49ed246ea5c999c8"
+    },
+    {
+      "page": "getting-started",
+      "file": "docs/screenshots/getting-started.png",
+      "width": 1800,
+      "height": 1140,
+      "sha256": "3c8f27c8030db15de787292e435757d3b8f2fc076918c0147f75ddf0e435af26"
+    },
+    {
+      "page": "data-management",
+      "file": "docs/screenshots/data-management.png",
+      "width": 1800,
+      "height": 1140,
+      "sha256": "5dd0e1b50e9aa6a1d839937a7b033e8e0b227e5ff62c750ca1ba6d8f44025a67"
+    },
+    {
+      "page": "scenario-presets",
+      "file": "docs/screenshots/scenario-presets.png",
+      "width": 1800,
+      "height": 1140,
+      "sha256": "86240d5f5c32d535e0cead075dcff9bcfa0896c2ba6794ce4a9486e63ce3440b"
+    },
+    {
+      "page": "month-end-review",
+      "file": "docs/screenshots/month-end-review.png",
+      "width": 1800,
+      "height": 1140,
+      "sha256": "e652901677e7084a506121f2089a035349b085c0c1b3b17b24dc77af9f725ed4"
+    },
+    {
+      "page": "report-trace",
+      "file": "docs/screenshots/report-trace.png",
+      "width": 1800,
+      "height": 1140,
+      "sha256": "b93cda5fa3480244cfa5adca539914b572d54c492fcea6c000f8526b7d94750d"
+    },
+    {
+      "page": "voucher-source",
+      "file": "docs/screenshots/voucher-source.png",
+      "width": 1800,
+      "height": 1140,
+      "sha256": "0fdf738d7c51308d84944621b04f5f25cbc12377b9cf110bc3b4b0236f8f15f8"
+    }
+  ],
+  "limits": "Page rendering checked; native installer interaction and actual tax submission not performed."
+}

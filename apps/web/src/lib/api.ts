@@ -386,3 +386,16 @@ export const license = {
   activate: (key: string) => request<LicenseStatus>('/license/activate', { method: 'POST', body: JSON.stringify({ key }) }),
   deactivate: () => request<void>('/license', { method: 'DELETE' }),
 };
+
+
+export type ReportTraceRequest = { report: 'income' | 'balance' | 'cash'; code: string; start?: string; end: string; direction?: string };
+export type TraceLine = { voucher_id: string; voucher_no: string; voucher_date: string; line_id: string; summary: string; account_code: string; account_name: string; amount: string; debit?: string; credit?: string };
+export type ReportTrace = { report: string; code: string; start: string; end: string; basis: string; opening: string; total: string; items: TraceLine[] };
+export type VoucherProvenance = { voucher: Voucher; sources: Record<string, unknown>[]; invoices: { invoice_no: string; invoice_date: string; amount: string; tax: string }[]; source_note: string };
+export type ReviewIssue = { code: string; status: string; message: string; path: string; blocking: boolean; count?: number };
+export type PeriodReview = { period: string; start: string; end: string; voucher_count: number; is_closed: boolean; can_close: boolean; issues: ReviewIssue[]; checked: string[]; manual_checks: string[]; note: string };
+export const workflow = {
+  reportTrace: (wsId: string, params: ReportTraceRequest) => request<ReportTrace>(`/workspaces/${wsId}/workflow/report-trace?${qs(params)}`),
+  voucherTrace: (wsId: string, id: string) => request<VoucherProvenance>(`/workspaces/${wsId}/workflow/vouchers/${encodeURIComponent(id)}`),
+  periodReview: (wsId: string, period: string) => request<PeriodReview>(`/workspaces/${wsId}/workflow/period-review?${qs({ period })}`),
+};

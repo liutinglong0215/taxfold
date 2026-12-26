@@ -1,0 +1,38 @@
+{
+  "scope": "current source improvements; pending release",
+  "backend_regression": {
+    "passed": 171,
+    "failed": 0,
+    "skipped": 0,
+    "report": "workflow-tests.xml"
+  },
+  "frontend_tests": {
+    "passed": 19,
+    "failed": 0,
+    "command": "npm test",
+    "includes": "public CSV fixtures equal in-app samples and rule presets"
+  },
+  "compiled_backend": {
+    "passed": 23,
+    "report": "packaged-workflow.json"
+  },
+  "ui_rendering": {
+    "pages": 14,
+    "report": "screenshots.json",
+    "key_flows": [
+      "scenario preset selection",
+      "report amount to voucher to original business rows",
+      "month-end review warnings"
+    ]
+  },
+  "frontend_build": "TypeScript and Vite passed",
+  "lint": {
+    "errors": 0,
+    "existing_warnings": 14
+  },
+  "limitations": [
+    "synthetic data only",
+    "not an external accounting or tax certification",
+    "existing GitHub release installers do not include these pending changes"
+  ]
+}

@@ -215,7 +215,7 @@ const dict = {
   'nav.ledger': ['账簿与科目', 'Ledger & Accounts'],
   'nav.reports': ['财务报表', 'Statements'],
   'nav.tax': ['税费计算', 'Taxes'],
-  'nav.bookkeeping': ['记账报税', 'Bookkeeping'],
+  'nav.bookkeeping': ['记账与报表', 'Bookkeeping'],
   'nav.sectionRecon': ['数据对账', 'Reconciliation'],
   'nav.about': ["关于", "About"],
 
@@ -225,8 +225,8 @@ const dict = {
   'about.featuresTitle': ['功能介绍', 'What it does'],
   'about.n1': ['数据对账', 'Reconciliation'],
   'about.f1': ['导入两份数据，按单号逐条比较，找出金额、日期不一致和只有一边才有的记录', 'Import two datasets and compare them row by row to find amount and date mismatches and records missing on one side'],
-  'about.n2': ['记账报税', 'Bookkeeping & tax'],
-  'about.f2': ['录入记账凭证，查看账簿和财务报表，按规则计算税费并导出申报数据', 'Record vouchers, view the ledger and financial statements, calculate tax by rule and export filing data'],
+  'about.n2': ['记账与报税准备', 'Bookkeeping and filing preparation'],
+  'about.f2': ['从凭证到报表核对金额，集中检查月末问题，测算税费并导出报税准备资料', 'Record vouchers, view the ledger and financial statements, calculate tax by rule and export filing data'],
   'about.n3': ['数据安全', 'Your data'],
   'about.f3': ['数据保存在本机，不联网也能使用；界面支持中英文切换', 'Data is stored on this computer and the app works offline; the interface supports Chinese and English'],
   'about.changelogTitle': ['版本更新记录', 'Release notes'],
@@ -477,7 +477,7 @@ const dict = {
   'dat.cleaned': ['已删除 {n} 个文件', '{n} files removed'],
   'dat.ownerOnly': ['只有工作空间所有者可以备份和恢复', 'Only the workspace owner can back up and restore'],
 
-  'tax.title': ['税费计算', 'Taxes'],
+  'tax.title': ['税费测算', 'Tax estimates'],
   'tax.subtitle': ['按可自定义的规则计算应纳税额，并导出申报数据', 'Calculate tax due with customizable rules and export filing data'],
   'tax.rulesTitle': ['税费规则', 'Tax rules'],
   'tax.newRule': ['新建规则', 'New rule'],

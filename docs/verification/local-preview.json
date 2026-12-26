@@ -1,0 +1,13 @@
+{
+  "scope": "local preview only; not published as a GitHub release",
+  "base_version": "1.1.0-beta.1",
+  "file": "apps/desktop/release/workflow-preview/Taxfold-Setup-1.1.0-beta.1.exe",
+  "bytes": 143630584,
+  "sha256": "00f007909e595a83dbf6792a851146cd6311cf81b4ebf5a9cc787e47437291d7",
+  "backend_sha256": "4097a059f984017929ebb03e1345a9f95fb926f8233589f6b3dd8a4144bd736c",
+  "checks": [
+    "packaged desktop scripts match sources",
+    "packaged backend matches the binary that passed 23 checks",
+    "packaged frontend matches the verified production build"
+  ]
+}

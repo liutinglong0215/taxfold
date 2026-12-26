@@ -1,0 +1,91 @@
+{
+  "data": "synthetic",
+  "canonical_fields": [
+    "reference_id",
+    "transaction_date",
+    "amount"
+  ],
+  "cases": [
+    {
+      "id": "orders",
+      "title": "订单与收款",
+      "input_a": "orders-A.csv",
+      "input_b": "orders-B.csv",
+      "rules": {
+        "match_fields": [
+          "reference_id"
+        ],
+        "strategy": "exact",
+        "amount_tolerance": "0.00",
+        "date_tolerance_days": 1,
+        "case_sensitive": false,
+        "null_handling": "exclude",
+        "amount_field": "amount",
+        "date_field": "transaction_date",
+        "split_matching": false,
+        "offset_matching": false,
+        "fuzzy_candidates": false,
+        "fuzzy_threshold": 0.85
+      },
+      "expected": {
+        "matched": 2,
+        "amount_mismatch": 1,
+        "review": "ORDER-002: A=200.00, B=198.00, difference=2.00. Review the settlement fee; do not auto-ignore it."
+      }
+    },
+    {
+      "id": "settlement",
+      "title": "结算与银行到账",
+      "input_a": "settlement-A.csv",
+      "input_b": "settlement-B.csv",
+      "rules": {
+        "match_fields": [
+          "reference_id"
+        ],
+        "strategy": "exact",
+        "amount_tolerance": "0.00",
+        "date_tolerance_days": 3,
+        "case_sensitive": false,
+        "null_handling": "exclude",
+        "amount_field": "amount",
+        "date_field": "transaction_date",
+        "split_matching": true,
+        "offset_matching": false,
+        "fuzzy_candidates": false,
+        "fuzzy_threshold": 0.85
+      },
+      "expected": {
+        "matched_group": true,
+        "total": "100.00",
+        "review": "60.00 + 40.00 = 100.00; March 31 and April 1 are kept as original dates."
+      }
+    },
+    {
+      "id": "invoices",
+      "title": "应收与客户付款",
+      "input_a": "invoices-A.csv",
+      "input_b": "invoices-B.csv",
+      "rules": {
+        "match_fields": [
+          "reference_id"
+        ],
+        "strategy": "exact",
+        "amount_tolerance": "0.00",
+        "date_tolerance_days": 7,
+        "case_sensitive": false,
+        "null_handling": "exclude",
+        "amount_field": "amount",
+        "date_field": "transaction_date",
+        "split_matching": true,
+        "offset_matching": false,
+        "fuzzy_candidates": false,
+        "fuzzy_threshold": 0.85
+      },
+      "expected": {
+        "matched_group": true,
+        "total": "300.00",
+        "review": "100.00 + 200.00 = 300.00; confirm the shared receivable reference."
+      }
+    }
+  ]
+}

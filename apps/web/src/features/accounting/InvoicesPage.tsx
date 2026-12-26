@@ -1,5 +1,6 @@
 import { useReadOnly } from '../../app/useReadOnly';
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Trash2 } from 'lucide-react';
 import { useAuth } from '../../app/AuthContext';
@@ -13,7 +14,8 @@ export function InvoicesPage() {
   const readOnly = useReadOnly();
   const qc = useQueryClient();
   const wsId = workspace!.id;
-  const [range, setRange] = useState({ start: monthStart(), end: today() });
+  const [search] = useSearchParams();
+  const [range, setRange] = useState({ start: search.get('start') || monthStart(), end: search.get('end') || today() });
   const [showNew, setShowNew] = useState(false);
   const [error, setError] = useState('');
   const refresh = () => { qc.invalidateQueries({ queryKey: ['invoices', wsId] }); qc.invalidateQueries({ queryKey: ['invoice-summary', wsId] }); };

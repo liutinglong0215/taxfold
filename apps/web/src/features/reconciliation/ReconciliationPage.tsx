@@ -1,3 +1,4 @@
+import { scenarios, scenarioRules } from './scenarios';
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../app/AuthContext';
@@ -21,7 +22,9 @@ function StatusBadge({ status }: { status: string }) {
 
 function CreateJobModal({ wsId, onClose }: { wsId: string; onClose: () => void }) {
   const qc = useQueryClient();
-  const { t, tf } = useI18n();
+  const { t, tf, lang } = useI18n();
+  const [scenarioId, setScenarioId] = useState('custom');
+  const scenario = scenarios.find(item => item.id === scenarioId);
   const { data: dsList } = useQuery({
     queryKey: ['datasets', wsId],
     queryFn: () => datasets.list(wsId),
@@ -38,6 +41,24 @@ function CreateJobModal({ wsId, onClose }: { wsId: string; onClose: () => void }
   const [fuzzy, setFuzzy] = useState(false);
   const [error, setError] = useState('');
 
+  const chooseScenario = (id: string) => {
+    setScenarioId(id);
+    const selected = scenarios.find(item => item.id === id);
+    setMatchFields('reference_id'); setAmountTol('0.00');
+    setDateTol(String(selected?.dateDays || 0)); setSplit(selected?.split || false);
+    setOffset(selected?.offset || false); setFuzzy(false);
+    if (selected) {
+      const rules = scenarioRules(selected);
+      setAmountTol(rules.amount_tolerance);
+      setName(lang === 'zh' ? selected.title : selected.en);
+    }
+  };
+  const downloadSample = (side: 'A' | 'B') => {
+    if (!scenario) return;
+    const url = URL.createObjectURL(new Blob(['\ufeff', side === 'A' ? scenario.sampleA : scenario.sampleB], { type: 'text/csv;charset=utf-8' }));
+    const link = document.createElement('a'); link.href = url; link.download = `Taxfold-${scenario.id}-${side}.csv`; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
   const mut = useMutation({
     mutationFn: () => reconciliation.create(wsId, {
       name,
@@ -66,10 +87,22 @@ function CreateJobModal({ wsId, onClose }: { wsId: string; onClose: () => void }
 
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 px-4">
-      <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 w-full max-w-md p-6 shadow-xl">
+      <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 w-full max-w-xl p-6 shadow-xl max-h-[90vh] overflow-y-auto">
         <h2 className="text-base font-semibold mb-4">{t('recon.newTitle')}</h2>
         {error && <div className="mb-3 p-3 bg-red-50 dark:bg-red-900/20 text-red-700 text-sm rounded-lg">{error}</div>}
         <div className="space-y-3">
+          <label className="block text-xs text-gray-500">{lang === 'zh' ? '业务场景' : 'Business scenario'}
+            <select className={`${INPUT} mt-1`} value={scenarioId} onChange={event => chooseScenario(event.target.value)}>
+              <option value="custom">{lang === 'zh' ? '自定义规则' : 'Custom rules'}</option>
+              {scenarios.map(item => <option key={item.id} value={item.id}>{lang === 'zh' ? item.title : item.en}</option>)}
+            </select>
+          </label>
+          {scenario && <div className="p-3 rounded bg-blue-50 dark:bg-blue-950 text-xs space-y-2">
+            <p>{lang === 'zh' ? `${scenario.sourceA} → ${scenario.sourceB}` : scenario.en}</p>
+            <p>{lang === 'zh' ? scenario.hint : scenario.hintEn}</p>
+            <p>{lang === 'zh' ? '先下载示例或导入实际文件，确认关联号、金额和日期的字段映射，再选择下方两个数据集。模板仅预设规则，不会连接平台或银行。' : 'Import samples or your files, map reference, amount and date, then select both datasets. Presets do not connect to a platform or bank.'}</p>
+            <div className="flex gap-4"><button className="text-blue-600 underline" onClick={() => downloadSample('A')}>{lang === 'zh' ? '下载 A 表示例' : 'Download sample A'}</button><button className="text-blue-600 underline" onClick={() => downloadSample('B')}>{lang === 'zh' ? '下载 B 表示例' : 'Download sample B'}</button></div>
+          </div>}
           <input placeholder={t('recon.jobNamePlaceholder')} value={name} onChange={e => setName(e.target.value)}
             className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
 
@@ -102,7 +135,7 @@ function CreateJobModal({ wsId, onClose }: { wsId: string; onClose: () => void }
             <div>
               <label className="block text-xs text-gray-500 mb-1">{t('recon.amountTol')}</label>
               <input value={amountTol} onChange={e => setAmountTol(e.target.value)}
-                placeholder="e.g. 100"
+                placeholder="0.00"
                 className="w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
             </div>
             <div>
@@ -120,7 +153,7 @@ function CreateJobModal({ wsId, onClose }: { wsId: string; onClose: () => void }
         </div>
         <div className="flex justify-end gap-2 mt-5">
           <button onClick={onClose} className="px-4 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-800">{t('common.cancel')}</button>
-          <button onClick={() => mut.mutate()} disabled={!name || !dsA || !dsB || mut.isPending}
+          <button onClick={() => mut.mutate()} disabled={!name.trim() || !dsA || !dsB || dsA === dsB || !matchFields.trim() || !Number.isFinite(Number(amountTol || '0')) || Number(amountTol || '0') < 0 || !/^\d+$/.test(dateTol) || mut.isPending}
             className="px-4 py-2 text-sm bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white rounded-lg">
             {mut.isPending ? t('common.creating') : t('recon.createJob')}
           </button>

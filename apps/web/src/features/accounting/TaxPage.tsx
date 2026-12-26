@@ -1,5 +1,6 @@
 import { useReadOnly } from '../../app/useReadOnly';
 import { useState } from 'react';
+import { VoucherTrace } from './TracePanel';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Pencil, Download, Trash2, ChevronDown, ChevronUp, BookOpen } from 'lucide-react';
 import { useAuth } from '../../app/AuthContext';
@@ -49,7 +50,8 @@ function toDefinition(f: RuleForm) {
 
 export function TaxPage() {
   const { workspace } = useAuth();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const [voucherTrace, setVoucherTrace] = useState<string | null>(null);
   const readOnly = useReadOnly();
   const qc = useQueryClient();
   const wsId = workspace!.id;
@@ -184,6 +186,7 @@ export function TaxPage() {
         )}
       </div>
       {history.data?.length === 0 && <p className="text-gray-400 text-sm">{t('tax.emptyHistory')}</p>}
+      {voucherTrace && <VoucherTrace id={voucherTrace} onClose={() => setVoucherTrace(null)} />}
       {history.data?.map((c: any) => (
         <Card key={c.id} className="p-4 mb-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -212,6 +215,13 @@ export function TaxPage() {
             ))}
             <div className="font-semibold">{t('tax.totalDue')}：<span className="font-mono">{c.result.total}</span></div>
           </div>
+          {openId === c.id && <div className="mt-4 p-3 rounded bg-gray-50 dark:bg-gray-800 text-xs space-y-2">
+            <p>{lang === 'zh' ? '历史规则快照 / 适用对象' : 'Historical rule / taxpayer'}：{c.rule_snapshot?._taxpayer_type || '—'} · v{c.rule_version}</p>
+            <p>{lang === 'zh' ? '规则有效期' : 'Rule validity'}：{c.rule_snapshot?._effective_from || (lang === 'zh' ? '未设置' : 'Not set')} ~ {c.rule_snapshot?._effective_to || (lang === 'zh' ? '未设置' : 'Not set')}</p>
+            <p>{lang === 'zh' ? '实际取数期间' : 'Calculation period'}：{c.result.calculation_start || c.period_start} ~ {c.result.calculation_end || c.period_end}</p>
+            {c.result.notes?.map((note: string, index: number) => <p key={index}>{note}</p>)}
+            <p>{lang === 'zh' ? '下方为计算时的取数快照；点凭证号查看当前分录，后续修改不会重写历史测算。' : 'Rows are calculation-time snapshots. Voucher links show current entries; later edits do not rewrite historical estimates.'}</p>
+          </div>}
           {openId === c.id && c.result.detail?.length > 0 && (
             <table className="w-full text-xs mt-3">
               <thead className="text-gray-500 border-b border-gray-100 dark:border-gray-800">
@@ -219,7 +229,7 @@ export function TaxPage() {
               </thead>
               <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
                 {c.result.detail.map((d: any, i: number) => (
-                  <tr key={i}><td className={TD}>{d.voucher_date}</td><td className={TD}>{d.voucher_no}</td><td className={TD}>{d.summary}</td>
+                  <tr key={i}><td className={TD}>{d.voucher_date}</td><td className={TD}>{d.voucher_id ? <button className="text-blue-600 underline" onClick={() => setVoucherTrace(d.voucher_id)}>{d.voucher_no}</button> : d.voucher_no}</td><td className={TD}>{d.summary}</td>
                     <td className={TD}>{d.account_code} {d.account_name}</td><td className={`${TD} text-right font-mono`}>{d.amount}</td></tr>
                 ))}
               </tbody>

@@ -1,5 +1,6 @@
 import { useReadOnly } from '../../app/useReadOnly';
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Plus, Trash2, Landmark } from 'lucide-react';
 import { useAuth } from '../../app/AuthContext';
@@ -13,8 +14,9 @@ export function AssetsPage() {
   const readOnly = useReadOnly();
   const qc = useQueryClient();
   const wsId = workspace!.id;
+  const [search] = useSearchParams();
   const [showNew, setShowNew] = useState(false);
-  const [period, setPeriod] = useState(today().slice(0, 7));
+  const [period, setPeriod] = useState((search.get('start') || today()).slice(0, 7));
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);

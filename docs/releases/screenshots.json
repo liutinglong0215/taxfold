@@ -76,5 +76,7 @@
       "sha256": "99b75788c6361ba2d6ba909ba992dba4c5106518b842673abd1066e0366c12c1"
     }
   ],
-  "limits": "native installer dialogs and a complete installed-application upgrade have not been manually verified"
+  "limits": "native installer dialogs and a complete installed-application upgrade have not been manually verified",
+  "source_ref": "v1.1.0-beta.1",
+  "note": "Historical screenshot hashes apply to the tagged release. Current development screenshots are recorded in docs/verification/screenshots.json."
 }

@@ -54,6 +54,10 @@ export function OnboardingPage() {
         <li>{zh ? '检查凭证与报表 → 计提折旧和税费 → 结转损益 → 按月结账。' : 'Check vouchers and reports, book depreciation and taxes, carry profit forward and close each month.'}</li>
         <li>{zh ? '导出报税准备资料和完整账套备份；实际税务申报由用户自行完成。' : 'Export filing preparation documents and a complete backup. Submit actual tax returns yourself.'}</li>
       </ol>}
+      <div className="flex flex-wrap gap-4 mt-5 text-sm text-blue-600">
+        <Link to="/reconciliation" className="underline">{zh ? '选择对账场景 →' : 'Choose a reconciliation scenario →'}</Link>
+        <Link to="/reports?tab=periods" className="underline">{zh ? '打开月末检查 →' : 'Open month-end review →'}</Link>
+      </div>
       <Link className="inline-block mt-6 text-sm text-blue-600 underline" to="/about">{zh ? '查看价格、授权和版本说明' : 'Pricing, license and release details'}</Link>
     </div>
   );

@@ -1,5 +1,6 @@
 import { useReadOnly } from '../../app/useReadOnly';
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Upload, Download, Trash2, Pencil, Undo2 } from 'lucide-react';
 import { useAuth } from '../../app/AuthContext';
@@ -19,7 +20,8 @@ export function VouchersPage() {
   const readOnly = useReadOnly();
   const qc = useQueryClient();
   const wsId = workspace!.id;
-  const [range, setRange] = useState({ start: '', end: '' });
+  const [search] = useSearchParams();
+  const [range, setRange] = useState({ start: search.get('start') || '', end: search.get('end') || '' });
   const [page, setPage] = useState(1);
   const [showNew, setShowNew] = useState(false);
   const [editing, setEditing] = useState<Voucher | null>(null);

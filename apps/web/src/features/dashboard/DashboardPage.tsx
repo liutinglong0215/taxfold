@@ -83,6 +83,7 @@ export function DashboardPage() {
       <div className="flex items-end justify-between gap-4 mb-6">
         <div>
           <h1 className="text-xl font-bold">{t('dash.title')}</h1>
+          <Link to="/reports?tab=periods" className="inline-block mt-2 text-sm text-blue-600 underline">{lang === 'zh' ? '月末检查 →' : 'Month-end review →'}</Link>
           <p className="text-sm text-gray-500 mt-1">{workspace?.name}</p>
         </div>
         <div className="flex rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-1" role="group" aria-label={t('dash.period')}>
