@@ -1,112 +1,107 @@
 {
-  "scope": "current development source; pending release",
+  "version": "1.1.0",
+  "scope": "final real packaged desktop application",
   "data": "isolated synthetic 2026 workspace only",
-  "renderer": "Electron webContents.capturePage",
-  "interaction_checks": [
-    "choose settlement scenario; verify download links and 3-day tolerance",
-    "open month-end review for 2026-12; verify review warnings",
-    "open income amount 119500.00; verify contribution rows",
-    "open January source voucher; verify both original rows with reference DEMO-202601"
-  ],
+  "renderer": "Chrome DevTools Protocol Page.captureScreenshot on the actual packaged Electron application",
+  "interaction_report": "1.1.0-desktop-ui.json",
   "pages": [
     {
       "page": "dashboard",
       "file": "docs/screenshots/dashboard.png",
-      "width": 1800,
-      "height": 1140,
-      "sha256": "4939c1f23007e6ede0ad194f406b63998275f79a75bf0364a406fbf55fbd16df"
+      "width": 1440,
+      "height": 1000,
+      "sha256": "8a44e289a6e3aad5cd9c52b24be8dd69d670f7a34dab2ad8e09f2fc97fc00013"
     },
     {
       "page": "datasets",
       "file": "docs/screenshots/datasets.png",
-      "width": 1800,
-      "height": 1140,
-      "sha256": "cf08e153b96f879419757e55e4309775bed98b97b4794411a5eda6100660c1ae"
+      "width": 1440,
+      "height": 1000,
+      "sha256": "1586e97b2aec788831ce23ff8682f556c0cefb3452efd1ea6cb97230a52594d5"
     },
     {
       "page": "reconciliation",
       "file": "docs/screenshots/reconciliation.png",
-      "width": 1800,
-      "height": 1140,
-      "sha256": "ab4f53afaaf9465d8674438cb6659bb5186a57b41eff7af5069279e777f2ff39"
+      "width": 1440,
+      "height": 1000,
+      "sha256": "dca966614a2edff3be072ae829faeaadbf8918310450635c929a41f4d8274d31"
     },
     {
       "page": "discrepancies",
       "file": "docs/screenshots/discrepancies.png",
-      "width": 1800,
-      "height": 1140,
-      "sha256": "94dd0c8bc6f3ef9e82c929522e187f05cc451f81c077f70cb36b0a5f969d2763"
+      "width": 1440,
+      "height": 1000,
+      "sha256": "c5a65fe24a8ca7d870fda575531da93e1965d429f34fc6cc9bedcfb866159821"
     },
     {
       "page": "vouchers",
       "file": "docs/screenshots/vouchers.png",
-      "width": 1800,
-      "height": 1140,
-      "sha256": "6e5646c81221a44d66d58beccd677046e68587cbe9cf5277aec821e332c01130"
+      "width": 1440,
+      "height": 1000,
+      "sha256": "471ce8effc82b28d699891551e570989ab80ccaa4a182e86bb743ab08ae94410"
     },
     {
       "page": "ledger",
       "file": "docs/screenshots/ledger.png",
-      "width": 1800,
-      "height": 1140,
-      "sha256": "65ca6d0796ff7025966676ee1cc3d8ee028f9bfd91e4371ec899a664fd970581"
+      "width": 1440,
+      "height": 1000,
+      "sha256": "c3ef7679bbfad583b7b441d197784c41a9afc525f1c1003b92b7d0df636da93b"
     },
     {
       "page": "reports",
       "file": "docs/screenshots/reports.png",
-      "width": 1800,
-      "height": 1140,
-      "sha256": "c6d33b51a4eb2a26d152f3889e41b5e12ba1552de182770871b86fcc6ea08169"
+      "width": 1440,
+      "height": 1000,
+      "sha256": "b63d9b31df8ab4b5f29a88a18bbd5b4f49c65e4437dc6c3ae53bb5032dbdcd31"
     },
     {
       "page": "tax",
       "file": "docs/screenshots/tax.png",
-      "width": 1800,
-      "height": 1140,
-      "sha256": "3890bd4f07421eeb87df8ce6eb0515af6d3763015e3ee87a49ed246ea5c999c8"
+      "width": 1440,
+      "height": 1000,
+      "sha256": "97fc14bff5f194a94a9c589bce32f3f8fdde239c58e1b200a8195c7ab76eb451"
     },
     {
       "page": "getting-started",
       "file": "docs/screenshots/getting-started.png",
-      "width": 1800,
-      "height": 1140,
-      "sha256": "3c8f27c8030db15de787292e435757d3b8f2fc076918c0147f75ddf0e435af26"
+      "width": 1440,
+      "height": 1000,
+      "sha256": "65494208dd8e6f172b0e280a492c1accbf4f94a3b5a7d703d75c9fce6d6861ed"
     },
     {
       "page": "data-management",
       "file": "docs/screenshots/data-management.png",
-      "width": 1800,
-      "height": 1140,
-      "sha256": "5dd0e1b50e9aa6a1d839937a7b033e8e0b227e5ff62c750ca1ba6d8f44025a67"
+      "width": 1440,
+      "height": 1000,
+      "sha256": "554f7892e23aa324fbb5cf28e71c3bcadb5d4fe913ecbc38f7a345e2cf772251"
     },
     {
       "page": "scenario-presets",
       "file": "docs/screenshots/scenario-presets.png",
-      "width": 1800,
-      "height": 1140,
-      "sha256": "86240d5f5c32d535e0cead075dcff9bcfa0896c2ba6794ce4a9486e63ce3440b"
+      "width": 1440,
+      "height": 1000,
+      "sha256": "57d919b4836db5a8b1036f4729957561a9fbd0167893bc84bfc765e5a644bac8"
     },
     {
       "page": "month-end-review",
       "file": "docs/screenshots/month-end-review.png",
-      "width": 1800,
-      "height": 1140,
-      "sha256": "e652901677e7084a506121f2089a035349b085c0c1b3b17b24dc77af9f725ed4"
+      "width": 1440,
+      "height": 1000,
+      "sha256": "0cd2ba166f4f4d86b5ca45f163e6dd7a24a727d74a069bca94566c24f06d8579"
     },
     {
       "page": "report-trace",
       "file": "docs/screenshots/report-trace.png",
-      "width": 1800,
-      "height": 1140,
-      "sha256": "b93cda5fa3480244cfa5adca539914b572d54c492fcea6c000f8526b7d94750d"
+      "width": 1440,
+      "height": 1000,
+      "sha256": "f651eee1edce69ab1f7f98b31264a33b1c32abe290d3ef0b142da2c90048d586"
     },
     {
       "page": "voucher-source",
       "file": "docs/screenshots/voucher-source.png",
-      "width": 1800,
-      "height": 1140,
-      "sha256": "0fdf738d7c51308d84944621b04f5f25cbc12377b9cf110bc3b4b0236f8f15f8"
+      "width": 1440,
+      "height": 1000,
+      "sha256": "5e87cc78b8d8d36648336712479392d679189f8eb5d1633258f245e9e1a9f050"
     }
-  ],
-  "limits": "Page rendering checked; native installer interaction and actual tax submission not performed."
+  ]
 }

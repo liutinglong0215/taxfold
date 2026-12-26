@@ -39,6 +39,7 @@ export function ReportTracePanel({ request, title, onClose }: { request: ReportT
   const zh = lang === 'zh';
   const [voucher, setVoucher] = useState<string | null>(null);
   const query = useQuery({ queryKey: ['report-trace', workspace!.id, request], queryFn: () => workflow.reportTrace(workspace!.id, request) });
+  if (voucher) return <VoucherTrace id={voucher} onClose={() => setVoucher(null)} />;
   return <>
     <Modal title={(zh ? '金额追溯 · ' : 'Trace amount · ') + title} onClose={onClose} wide>
       {query.isPending && <p>{zh ? '正在读取…' : 'Loading…'}</p>}
@@ -53,6 +54,5 @@ export function ReportTracePanel({ request, title, onClose }: { request: ReportT
         {query.data.items.length === 0 && <p className="text-sm text-gray-500 py-4">{zh ? '该项目没有期间凭证；金额可能来自期初余额。' : 'No voucher entries; the amount may come from opening balances.'}</p>}
       </>}
     </Modal>
-    {voucher && <VoucherTrace id={voucher} onClose={() => setVoucher(null)} />}
   </>;
 }

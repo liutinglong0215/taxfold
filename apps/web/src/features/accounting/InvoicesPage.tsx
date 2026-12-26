@@ -64,7 +64,7 @@ export function InvoicesPage() {
         </div>
       )}
 
-      <Card className="overflow-hidden">
+      <Card className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="text-gray-500 border-b border-gray-100 dark:border-gray-800">
             <tr><th className={TH}>{t('inv.date')}</th><th className={TH}>{t('inv.no')}</th><th className={TH}>{t('inv.kind')}</th><th className={TH}>{t('inv.counterpart')}</th>

@@ -1,7 +1,11 @@
 {
   "product": "Taxfold",
   "positioning": "本地对账与记账软件，支持财务报表、税费测算及报税准备资料导出",
-  "audience": ["需要核对业务收款的小微企业", "出纳", "会计"],
+  "audience": [
+    "需要核对业务收款的小微企业",
+    "出纳",
+    "会计"
+  ],
   "platform": "Windows desktop",
   "deployment": "local offline",
   "trial_days": 30,
@@ -9,15 +13,60 @@
   "license_scope": "one computer",
   "data_after_expiry": "historical reads and exports remain available",
   "source_scope": "MIT frontend and desktop shell; proprietary compiled backend",
-  "released_versions": ["1.0.0", "1.1.0-beta.1"],
-  "capabilities": [
-    {"name": "导入、对账、差异审查及对账凭证", "status": "released", "source": "apps/web/src/features/reconciliation/ReconciliationPage.tsx"},
-    {"name": "凭证、账簿、三大报表及税费测算", "status": "released", "evidence": "docs/releases/acceptance.md"},
-    {"name": "单账套备份与恢复到新账套", "status": "released", "source": "apps/web/src/features/accounting/DataPage.tsx"},
-    {"name": "财务资料 Excel/CSV 批量导出", "status": "released_beta", "version": "1.1.0-beta.1"},
-    {"name": "三类对账场景预设及样例", "status": "implemented_pending_release", "source": "apps/web/src/features/reconciliation/scenarios.ts", "fixtures": "samples/reconciliation/cases.json"},
-    {"name": "报表金额到分录、凭证及关联来源", "status": "implemented_pending_release", "source": "apps/web/src/features/accounting/TracePanel.tsx", "evidence": "docs/verification/README.md"},
-    {"name": "月末阻断检查与人工复核提醒", "status": "implemented_pending_release", "source": "apps/web/src/features/accounting/MonthEndReview.tsx", "evidence": "docs/verification/README.md"}
+  "released_versions": [
+    "1.0.0",
+    "1.1.0"
   ],
-  "boundaries": ["不自动连接平台或银行", "不自动向税务机关申报", "不提供代理记账", "税费规则需核对政策及企业适用资格", "未宣称外部会计师认证"]
+  "capabilities": [
+    {
+      "name": "导入、对账、差异审查及对账凭证",
+      "status": "released",
+      "source": "apps/web/src/features/reconciliation/ReconciliationPage.tsx"
+    },
+    {
+      "name": "凭证、账簿、三大报表及税费测算",
+      "status": "released",
+      "evidence": "docs/releases/acceptance.md"
+    },
+    {
+      "name": "单账套备份与恢复到新账套",
+      "status": "released",
+      "source": "apps/web/src/features/accounting/DataPage.tsx"
+    },
+    {
+      "name": "财务资料 Excel/CSV 批量导出",
+      "status": "released",
+      "version": "1.1.0"
+    },
+    {
+      "name": "三类对账场景预设及样例",
+      "status": "released",
+      "source": "apps/web/src/features/reconciliation/scenarios.ts",
+      "fixtures": "samples/reconciliation/cases.json",
+      "version": "1.1.0"
+    },
+    {
+      "name": "报表金额到分录、凭证及关联来源",
+      "status": "released",
+      "source": "apps/web/src/features/accounting/TracePanel.tsx",
+      "evidence": "docs/verification/README.md",
+      "version": "1.1.0"
+    },
+    {
+      "name": "月末阻断检查与人工复核提醒",
+      "status": "released",
+      "source": "apps/web/src/features/accounting/MonthEndReview.tsx",
+      "evidence": "docs/verification/README.md",
+      "version": "1.1.0"
+    }
+  ],
+  "boundaries": [
+    "不自动连接平台或银行",
+    "不自动向税务机关申报",
+    "不提供代理记账",
+    "税费规则需核对政策及企业适用资格",
+    "未宣称外部会计师认证",
+    "单项及汇总金额绝对值须小于1万亿元；组合匹配有搜索上限，多解保留人工复核"
+  ],
+  "latest_stable": "1.1.0"
 }

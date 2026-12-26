@@ -68,3 +68,6 @@ apps/desktop/logs/
 /apps/api/
 /.github-export/
 /docs/research/
+
+# Generated full desktop capture set; curated public screenshots live in docs/screenshots.
+/docs/verification/stable-ui-shots/

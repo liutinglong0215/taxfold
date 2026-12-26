@@ -159,7 +159,7 @@ def main():
                     process.wait(timeout=15)
     with binary.open('rb') as stream:
         binary_digest = hashlib.file_digest(stream, 'sha256').hexdigest()
-    result = {'scope':'current source, pending release', 'backend_version':health['version'],
+    result = {'scope':'supplied compiled backend acceptance', 'backend_version':health['version'],
               'backend_sha256':binary_digest, 'data':'isolated synthetic workspace only',
               'passed':len(checks), 'checks':checks,
               'limits':'No real-company reconciliation or tax-policy certification is implied.'}

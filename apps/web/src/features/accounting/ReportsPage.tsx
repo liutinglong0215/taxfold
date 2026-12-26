@@ -38,16 +38,16 @@ export function ReportsPage() {
   const [tab, setTab] = useState<'income' | 'balance' | 'cash' | 'periods'>(() => { const tab = search.get('tab'); return tab === 'balance' || tab === 'cash' || tab === 'periods' ? tab : 'income'; });
   const [start, setStart] = useState(search.get('start') || `${today().slice(0, 7)}-01`);
   const [end, setEnd] = useState(search.get('end') || today());
-  const [asOf, setAsOf] = useState(today());
+  const [asOf, setAsOf] = useState(search.get('end') || today());
   const qc = useQueryClient();
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [transfer, setTransfer] = useState(false);
   const [closing, setClosing] = useState(false);
 
-  const income = useQuery({ queryKey: ['income', wsId, start, end], queryFn: () => accounting.incomeStatement(wsId, start, end), enabled: tab === 'income' });
+  const income = useQuery({ queryKey: ['income', wsId, start, end], queryFn: () => accounting.incomeStatement(wsId, start, end), enabled: tab === 'income' && !!start && !!end && start <= end });
   const balance = useQuery({ queryKey: ['balance', wsId, asOf], queryFn: () => accounting.balanceSheet(wsId, asOf), enabled: tab === 'balance' });
-  const cash = useQuery({ queryKey: ['cash-flow', wsId, start, end], queryFn: () => accounting.cashFlow(wsId, start, end), enabled: tab === 'cash' });
+  const cash = useQuery({ queryKey: ['cash-flow', wsId, start, end], queryFn: () => accounting.cashFlow(wsId, start, end), enabled: tab === 'cash' && !!start && !!end && start <= end });
   const periods = useQuery({ queryKey: ['periods', wsId], queryFn: () => accounting.periods(wsId), enabled: tab === 'periods' });
   const tabCls = (on: boolean) => `px-4 py-2 text-sm rounded-lg ${on ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300'}`;
   const FLOW_KEY = (k: string) => `rep.${k}` as TKey;
@@ -81,13 +81,15 @@ export function ReportsPage() {
     <div className="p-8 max-w-5xl">
       <div className="mb-6">
         <h1 className="text-xl font-bold">{t('rep.title')}</h1>
-        <div className="flex gap-2 mt-3">
+        <div className="flex flex-wrap gap-2 mt-3">
           <button className={tabCls(tab === 'income')} onClick={() => setTab('income')}>{t('rep.income')}</button>
           <button className={tabCls(tab === 'balance')} onClick={() => setTab('balance')}>{t('rep.balance')}</button>
           <button className={tabCls(tab === 'cash')} onClick={() => setTab('cash')}>{t('rep.cashFlow')}</button>
           <button className={tabCls(tab === 'periods')} onClick={() => setTab('periods')}>{t('rep.periods')}</button>
         </div>
       </div>
+      {start && end && start > end && <p role="alert" className="text-sm text-red-600 mb-4">{zh ? '结束日期不能早于开始日期' : 'End date must not precede start date'}</p>}
+      {(income.error || balance.error || cash.error || periods.error) && <p role="alert" className="text-sm text-red-600 mb-4">{errorMessage(income.error || balance.error || cash.error || periods.error, zh ? '读取失败，请重试' : 'Unable to load reports')}</p>}
       {error && <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 text-red-700 text-sm rounded-lg">{error}</div>}
       {notice && <div className="mb-4 p-3 bg-green-50 dark:bg-green-900/20 text-green-700 text-sm rounded-lg">{notice}</div>}
 
@@ -178,7 +180,7 @@ export function ReportsPage() {
               <button onClick={runClosing} disabled={readOnly || closing} className={BTN_PRIMARY}>{t('rep.ceRun')}</button>
             </div>
           </Card>
-          <Card className="overflow-hidden">
+          <Card className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="text-gray-500 border-b border-gray-100 dark:border-gray-800">
                 <tr><th className={TH}>{t('ast.period')}</th><th className={TH}>{t('common.status')}</th><th className={TH}>{t('common.actions')}</th></tr>

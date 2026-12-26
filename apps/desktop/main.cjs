@@ -38,7 +38,14 @@ function migrateUserData() {
   }
 }
 
-migrateUserData();
+const profileOverride = process.env.TAXFOLD_USER_DATA_DIR;
+if (profileOverride) {
+  if (!path.isAbsolute(profileOverride)) throw new Error('TAXFOLD_USER_DATA_DIR must be an absolute path');
+  app.setPath('userData', profileOverride);
+  app.setPath('sessionData', profileOverride);
+} else {
+  migrateUserData();
+}
 
 function getFreePort() {
   return new Promise((resolve, reject) => {
@@ -73,7 +80,7 @@ async function waitForBackend(url, logPath) {
     if (backend.exitCode !== null) break;
     try {
       const res = await fetch(`${url}/health`);
-      if (res.ok) return;
+      if (res.ok) return true;
     } catch {}
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
@@ -82,12 +89,15 @@ async function waitForBackend(url, logPath) {
     `The local backend did not become ready. Details:\n${logPath}`,
   );
   app.quit();
+  return false;
 }
 
 function createWindow(url) {
   const win = new BrowserWindow({
     width: 1280,
     height: 800,
+    minWidth: 1024,
+    minHeight: 680,
     title: 'Taxfold',
     icon: path.join(__dirname, 'build', ICON_FILE),
     webPreferences: { preload: path.join(__dirname, 'preload.cjs') },
@@ -121,7 +131,7 @@ function setupAutoUpdater(win) {
   try {
     ({ autoUpdater } = require('electron-updater'));
   } catch (e) {
-    log(`auto updater unavailable: ${e}`);
+    logStream?.write(`auto updater unavailable: ${e}\n`);
     return;
   }
   const send = (channel, payload) => {
@@ -176,7 +186,7 @@ async function startBackend() {
   backend.on('error', (err) => logStream.write(`spawn error: ${err.message}\n`));
 
   const url = `http://127.0.0.1:${port}`;
-  await waitForBackend(url, logStream.path);
+  if (!(await waitForBackend(url, logStream.path))) return null;
   return url;
 }
 

@@ -60,8 +60,8 @@ export function AssetsPage() {
         <button onClick={depreciate} disabled={readOnly || busy || !assets?.length} className={`${BTN_PRIMARY} flex items-center gap-2`}><Landmark size={16} />{t('ast.depreciate')}</button>
       </Card>
 
-      <Card className="overflow-hidden">
-        <table className="w-full text-sm">
+      <Card className="overflow-x-auto">
+        <table className="w-full min-w-[900px] text-sm">
           <thead className="text-gray-500 border-b border-gray-100 dark:border-gray-800">
             <tr>
               <th className={TH}>{t('ast.name')}</th><th className={TH}>{t('ast.category')}</th><th className={`${TH} text-right`}>{t('ast.cost')}</th>
@@ -75,7 +75,7 @@ export function AssetsPage() {
                 <td className={TD}>{a.name}{a.is_active && <span className="ml-2 text-xs text-green-700">{t('ast.active')}</span>}</td>
                 <td className={`${TD} text-gray-500`}>{a.category || ''}</td>
                 <td className={`${TD} text-right font-mono`}>{a.original_cost}</td>
-                <td className={TD}>{a.purchase_date}</td>
+                <td className={`${TD} whitespace-nowrap`}>{a.purchase_date}</td>
                 <td className={TD}>{a.useful_life_months}</td>
                 <td className={`${TD} text-right font-mono`}>{a.monthly_depreciation}</td>
                 <td className={`${TD} text-right font-mono`}>{a.accumulated}</td>
@@ -106,7 +106,7 @@ function AssetForm({ wsId, onClose, onSaved, onError }: { wsId: string; onClose:
     try {
       await accounting.createAsset(wsId, {
         name: f.name, category: f.category, original_cost: f.original_cost, purchase_date: f.purchase_date,
-        useful_life_months: parseInt(f.useful_life_months) || 0, salvage_rate: f.salvage_rate,
+        useful_life_months: Number(f.useful_life_months) || 0, salvage_rate: f.salvage_rate,
         depreciation_start: f.depreciation_start || undefined, note: f.note || undefined,
       });
       onSaved();
@@ -129,7 +129,7 @@ function AssetForm({ wsId, onClose, onSaved, onError }: { wsId: string; onClose:
       </div>
       <div className="flex justify-end gap-2 mt-5">
         <button onClick={onClose} className={BTN}>{t('common.cancel')}</button>
-        <button onClick={save} disabled={readOnly || saving || !f.name || !(parseFloat(f.original_cost) > 0)} className={BTN_PRIMARY}>{t('common.save')}</button>
+        <button onClick={save} disabled={readOnly || saving || !f.name.trim() || !(Number(f.original_cost) > 0) || !Number.isInteger(Number(f.useful_life_months)) || Number(f.useful_life_months) <= 0} className={BTN_PRIMARY}>{t('common.save')}</button>
       </div>
     </Modal>
   );

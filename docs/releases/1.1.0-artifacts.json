@@ -1,0 +1,46 @@
+{
+  "version": "1.1.0",
+  "platform": "Windows x64",
+  "file": "Taxfold-Setup-1.1.0.exe",
+  "bytes": 143637668,
+  "sha256": "c0c5e36fa23fde58e366021790d0959d0dead1dba4a10262f52411b89c8a69c2",
+  "backend_sha256": "12b0e080fe0864f9c45ae86436cb8e4352ef865a8108f5a7d4b7e47183822a9d",
+  "assets": [
+    {
+      "name": "Taxfold-Setup-1.1.0.exe",
+      "bytes": 143637668,
+      "sha256": "c0c5e36fa23fde58e366021790d0959d0dead1dba4a10262f52411b89c8a69c2"
+    },
+    {
+      "name": "Taxfold-Setup-1.1.0.exe.blockmap",
+      "bytes": 150138,
+      "sha256": "7c7943b6d03d8dab0ea301f740b644f17d388d535a1e3855e648b922ec672f7b"
+    },
+    {
+      "name": "Taxfold-Setup-1.1.0.exe.sha256",
+      "bytes": 91,
+      "sha256": "8b06836920eab6f05957069937d8b4c18ffefab096fd7530e9e09d36b68b0406"
+    },
+    {
+      "name": "latest.yml",
+      "bytes": 343,
+      "sha256": "cce37c6133b2a83883762cc9cc127ba920d6e78493c8702d22dbdb83b96fe081"
+    },
+    {
+      "name": "beta.yml",
+      "bytes": 343,
+      "sha256": "cce37c6133b2a83883762cc9cc127ba920d6e78493c8702d22dbdb83b96fe081"
+    }
+  ],
+  "verified": [
+    "desktop ASAR version and main/preload/download scripts equal source",
+    "packaged frontend matches final production build file by file",
+    "backend digest equals independently tested binary",
+    "latest.yml size and SHA512 equal installer",
+    "beta.yml aliases the stable installer for old Beta clients"
+  ],
+  "limitations": [
+    "unsigned installer",
+    "interactive NSIS installation and full on-device upgrade not manually completed"
+  ]
+}

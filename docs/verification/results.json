@@ -1,38 +1,68 @@
 {
-  "scope": "current source improvements; pending release",
+  "version": "1.1.0",
+  "scope": "final Windows x64 packaged application and current source",
   "backend_regression": {
-    "passed": 171,
+    "passed": 209,
     "failed": 0,
     "skipped": 0,
-    "report": "workflow-tests.xml"
+    "report": "1.1.0-backend-tests.xml"
   },
   "frontend_tests": {
-    "passed": 19,
+    "passed": 27,
     "failed": 0,
-    "command": "npm test",
-    "includes": "public CSV fixtures equal in-app samples and rule presets"
+    "command": "npm test"
+  },
+  "desktop_tests": {
+    "passed": 11,
+    "failed": 0,
+    "command": "node --test apps/desktop/scripts/*.test.cjs"
   },
   "compiled_backend": {
-    "passed": 23,
-    "report": "packaged-workflow.json"
+    "passed": 58,
+    "accounting_oracle": {
+      "passed": 24,
+      "report": "1.1.0-accounting-oracle.json"
+    },
+    "workflow": {
+      "passed": 23,
+      "report": "1.1.0-packaged-workflow.json"
+    },
+    "exports_backup_readonly": {
+      "passed": 11,
+      "report": "1.1.0-packaged-smoke.json"
+    }
   },
-  "ui_rendering": {
-    "pages": 14,
-    "report": "screenshots.json",
-    "key_flows": [
-      "scenario preset selection",
-      "report amount to voucher to original business rows",
-      "month-end review warnings"
-    ]
+  "ui": {
+    "passed": 15,
+    "rendered_states": 47,
+    "main_pages": 13,
+    "viewports": [
+      [
+        1024,
+        768
+      ],
+      [
+        1280,
+        800
+      ],
+      [
+        1440,
+        1000
+      ]
+    ],
+    "report": "1.1.0-desktop-ui.json",
+    "published_screenshots": 14
   },
   "frontend_build": "TypeScript and Vite passed",
   "lint": {
     "errors": 0,
     "existing_warnings": 14
   },
+  "artifacts": "../releases/1.1.0-artifacts.json",
   "limitations": [
     "synthetic data only",
-    "not an external accounting or tax certification",
-    "existing GitHub release installers do not include these pending changes"
+    "not external accounting or tax certification",
+    "NSIS interactive installation and full on-device upgrade not manually completed",
+    "unsigned installer"
   ]
 }

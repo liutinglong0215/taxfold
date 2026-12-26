@@ -1,3 +1,4 @@
+import { cents, decimalAmount } from '../../lib/amounts';
 import { useReadOnly } from '../../app/useReadOnly';
 import { useEffect, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -8,14 +9,14 @@ import { Modal, BTN, errorMessage } from './shared';
 import { useAuth } from '../../app/AuthContext';
 import { useI18n, type TKey } from '../../i18n';
 import { accounting } from '../../lib/api';
-import { Card, INPUT, BTN_PRIMARY, TH, TD, num, money, today, monthStart } from './shared';
+import { Card, INPUT, BTN_PRIMARY, TH, TD, num, today, monthStart } from './shared';
 
 const CATEGORIES = ['asset', 'liability', 'equity', 'income', 'expense'];
 const catKey = (c: string) => `cat.${c}` as TKey;
 
 export function LedgerPage() {
   const { workspace } = useAuth();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const readOnly = useReadOnly();
   const qc = useQueryClient();
   const wsId = workspace!.id;
@@ -28,9 +29,10 @@ export function LedgerPage() {
   const [byAux, setByAux] = useState(false);
   const [showOpening, setShowOpening] = useState(false);
 
-  const { data: ledger } = useQuery({ queryKey: ['ledger', wsId, range, byAux], queryFn: () => accounting.ledger(wsId, { ...range, by_auxiliary: byAux }) });
-  const { data: detail } = useQuery({
-    queryKey: ['ledger-detail', wsId, range, detailId], queryFn: () => accounting.ledger(wsId, { ...range, account_id: detailId! }), enabled: !!detailId,
+  const validRange = !!range.start && !!range.end && range.start <= range.end;
+  const { data: ledger, error: ledgerError } = useQuery({ queryKey: ['ledger', wsId, range, byAux], queryFn: () => accounting.ledger(wsId, { ...range, by_auxiliary: byAux }), enabled: validRange });
+  const { data: detail, error: detailError } = useQuery({
+    queryKey: ['ledger-detail', wsId, range, detailId], queryFn: () => accounting.ledger(wsId, { ...range, account_id: detailId! }), enabled: !!detailId && validRange,
   });
   const { data: accounts } = useQuery({ queryKey: ['accounts', wsId], queryFn: () => accounting.listAccounts(wsId) });
 
@@ -56,6 +58,8 @@ export function LedgerPage() {
       </div>
       {voucherTrace && <VoucherTrace id={voucherTrace} onClose={() => setVoucherTrace(null)} />}
       {error && <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 text-red-700 text-sm rounded-lg">{error}</div>}
+      {range.start && range.end && !validRange && <p role="alert" className="text-sm text-red-600 mb-4">{lang === 'zh' ? '结束日期不能早于开始日期' : 'End date must not precede start date'}</p>}
+      {(ledgerError || detailError) && <p role="alert" className="text-sm text-red-600 mb-4">{errorMessage(detailError || ledgerError, 'Ledger could not be loaded')}</p>}
       {showOpening && <OpeningBalancesModal wsId={wsId} onClose={() => setShowOpening(false)}
         onSaved={() => { setShowOpening(false); qc.invalidateQueries({ queryKey: ['ledger', wsId] }); qc.invalidateQueries({ queryKey: ['balance', wsId] }); }} onError={setError} />}
 
@@ -73,7 +77,7 @@ export function LedgerPage() {
       </Card>
 
       {detailId ? (
-        <Card className="overflow-hidden">
+        <Card className="overflow-x-auto">
           <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-800">
             <h2 className="text-sm font-semibold">{t('led.detailTitle')}：{detailName?.code} {detailName?.name}</h2>
             <button onClick={() => setDetailId(null)} className="text-sm text-blue-600">{t('led.back')}</button>
@@ -95,7 +99,7 @@ export function LedgerPage() {
           {detail?.items?.length === 0 && <p className="p-6 text-center text-gray-400 text-sm">{t('led.empty')}</p>}
         </Card>
       ) : byAux ? (
-        <Card className="overflow-hidden">
+        <Card className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="border-b border-gray-100 dark:border-gray-800 text-gray-500">
               <tr><th className={TH}>{t('acc.code')}</th><th className={TH}>{t('acc.name')}</th><th className={TH}>{t('led.auxName')}</th>
@@ -114,7 +118,7 @@ export function LedgerPage() {
           {ledger?.items?.length === 0 && <p className="p-6 text-center text-gray-400 text-sm">{t('led.auxEmpty')}</p>}
         </Card>
       ) : (
-        <Card className="overflow-hidden">
+        <Card className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="border-b border-gray-100 dark:border-gray-800 text-gray-500">
               <tr>
@@ -186,9 +190,14 @@ function OpeningBalancesModal({ wsId, onClose, onSaved, onError }: {
       .catch((e: Error) => { onError(e.message); onClose(); });
   }, [wsId]);
 
-  const debit = (items || []).filter(i => i.direction === 'debit').reduce((s, i) => s + num(i.balance), 0);
-  const credit = (items || []).filter(i => i.direction !== 'debit').reduce((s, i) => s + num(i.balance), 0);
-  const balanced = Math.abs(debit - credit) < 0.005;
+  let debit = 0, credit = 0, valid = true;
+  try {
+    for (const item of items || []) {
+      if (item.direction === 'debit') debit += cents(item.balance || '0');
+      else credit += cents(item.balance || '0');
+    }
+  } catch { valid = false; }
+  const balanced = valid && Number.isSafeInteger(debit) && Number.isSafeInteger(credit) && debit === credit;
 
   const save = async () => {
     setSaving(true);
@@ -216,8 +225,8 @@ function OpeningBalancesModal({ wsId, onClose, onSaved, onError }: {
         </tbody>
       </table>
       <div className="flex items-center justify-between text-sm gap-3 flex-wrap">
-        <span>{t('led.obDebitTotal')} <strong className="font-mono">{money(debit)}</strong>
-          <span className="ml-4">{t('led.obCreditTotal')} <strong className="font-mono">{money(credit)}</strong></span>
+        <span>{t('led.obDebitTotal')} <strong className="font-mono">{decimalAmount(debit)}</strong>
+          <span className="ml-4">{t('led.obCreditTotal')} <strong className="font-mono">{decimalAmount(credit)}</strong></span>
           <span className={`ml-4 ${balanced ? 'text-green-600' : 'text-red-600'}`}>{balanced ? t('vou.balanced') : t('vou.unbalanced')}</span></span>
         <div className="flex gap-2">
           <button onClick={onClose} className={BTN}>{t('common.cancel')}</button>

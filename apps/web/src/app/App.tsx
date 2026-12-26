@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from './AuthContext';
 import { I18nProvider, useI18n } from '../i18n';
 import { LangSwitch } from './LangSwitch';
 import { betaUpdatesEnabled } from './updatePrefs';
+import { applyTheme } from './theme';
 import { enhancedWorkflowEnabled } from './releaseFeatures';
 import { license, update as updateApi, workspaces } from '../lib/api';
 import { OnboardingPage } from '../features/onboarding/OnboardingPage';
@@ -70,8 +71,8 @@ function Nav() {
   const [newResetCode, setNewResetCode] = React.useState(() => sessionStorage.getItem('dl_new_reset_code') || '');
 
   const toggleDark = () => {
-    document.documentElement.classList.toggle('dark');
-    setDark(d => !d);
+    applyTheme(!dark);
+    setDark(!dark);
   };
 
   const navCls = ({ isActive }: { isActive: boolean }) =>
@@ -84,7 +85,7 @@ function Nav() {
   return (
     <div className="flex h-screen">
       {/* Sidebar */}
-      <aside className="w-56 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex flex-col">
+      <aside className="w-56 shrink-0 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex flex-col">
         <div className="px-4 py-5 border-b border-gray-200 dark:border-gray-800">
           <span className="text-lg font-bold text-blue-600 dark:text-blue-400">Taxfold</span>
           <select className="text-xs text-gray-500 mt-1 w-full bg-transparent truncate" value={workspace?.id || ''}
@@ -133,7 +134,7 @@ function Nav() {
       </aside>
 
       {/* Main */}
-      <main className="flex-1 overflow-auto bg-gray-50 dark:bg-gray-950">
+      <main className="flex-1 min-w-0 overflow-auto bg-gray-50 dark:bg-gray-950">
         {readOnly && <div role="status" className="px-6 py-3 text-sm bg-amber-50 text-amber-900 dark:bg-amber-950 dark:text-amber-200">
           {t('readonly.message')} <Link to="/about" className="underline whitespace-nowrap">{t('readonly.renew')}</Link>
         </div>}

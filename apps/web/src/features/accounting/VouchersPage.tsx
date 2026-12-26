@@ -1,3 +1,4 @@
+import { cents, decimalAmount } from '../../lib/amounts';
 import { useReadOnly } from '../../app/useReadOnly';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -196,16 +197,24 @@ function VoucherForm({ accounts, initial, onClose, onSaved, onError }: {
   const [saving, setSaving] = useState(false);
 
   const update = (i: number, patch: Partial<DraftLine>) => setLines(ls => ls.map((l, idx) => (idx === i ? { ...l, ...patch } : l)));
-  const totalDebit = lines.reduce((s, l) => s + num(l.debit), 0);
-  const totalCredit = lines.reduce((s, l) => s + num(l.credit), 0);
-  const balanced = Math.abs(totalDebit - totalCredit) < 0.005 && totalDebit > 0;
+  let debitCents = 0, creditCents = 0, validAmounts = true;
+  try {
+    for (const line of lines) {
+      const debit = cents(line.debit || '0'), credit = cents(line.credit || '0');
+      if (debit < 0 || credit < 0 || (debit > 0 && credit > 0)) validAmounts = false;
+      debitCents += debit; creditCents += credit;
+    }
+  } catch { validAmounts = false; }
+  const totalDebit = Number.isSafeInteger(debitCents) ? decimalAmount(debitCents) : '—';
+  const totalCredit = Number.isSafeInteger(creditCents) ? decimalAmount(creditCents) : '—';
+  const balanced = validAmounts && Number.isSafeInteger(debitCents) && Number.isSafeInteger(creditCents) && debitCents === creditCents && debitCents > 0;
 
   const save = async () => {
     setSaving(true);
     try {
       const body = {
         voucher_date: date, summary,
-        lines: lines.filter(l => l.account_code).map(l => ({ ...l, debit: num(l.debit), credit: num(l.credit) })),
+        lines: lines.filter(l => l.account_code).map(l => ({ ...l, debit: decimalAmount(cents(l.debit || '0')), credit: decimalAmount(cents(l.credit || '0')) })),
       };
       if (initial) await accounting.updateVoucher(workspace!.id, initial.id, body);
       else await accounting.createVoucher(workspace!.id, body);
@@ -260,16 +269,17 @@ function VoucherForm({ accounts, initial, onClose, onSaved, onError }: {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button onClick={() => setLines(ls => [...ls, emptyLine()])} className="text-sm text-blue-600">{t('acc.addLine')}</button>
         <div className="text-sm">
-          <span className="mr-4">{t('vou.totalDebit')} <strong className="font-mono">{money(totalDebit)}</strong></span>
-          <span className="mr-4">{t('vou.totalCredit')} <strong className="font-mono">{money(totalCredit)}</strong></span>
+          <span className="mr-4">{t('vou.totalDebit')} <strong className="font-mono">{totalDebit}</strong></span>
+          <span className="mr-4">{t('vou.totalCredit')} <strong className="font-mono">{totalCredit}</strong></span>
           <span className={balanced ? 'text-green-600' : 'text-red-600'}>{balanced ? t('vou.balanced') : t('vou.unbalanced')}</span>
         </div>
       </div>
+      {!validAmounts && <p role="alert" className="text-sm text-red-600 mt-2">{t('vou.amountFormat')}</p>}
       <p className="text-xs text-gray-400 mt-2">{t('vou.lines')}</p>
 
       <div className="flex justify-end gap-2 mt-5">
         <button onClick={onClose} className={BTN}>{t('acc.cancel2')}</button>
-        <button onClick={save} disabled={readOnly || !balanced || !summary || saving} className={BTN_PRIMARY}>{t('acc.save')}</button>
+        <button onClick={save} disabled={readOnly || !balanced || !summary.trim() || lines.filter(line => line.account_code).length < 2 || lines.some(line => !line.account_code && (num(line.debit) !== 0 || num(line.credit) !== 0)) || saving} className={BTN_PRIMARY}>{t('acc.save')}</button>
       </div>
     </Modal>
   );

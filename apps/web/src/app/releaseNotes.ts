@@ -7,14 +7,14 @@ export function isBetaVersion(version: string): boolean {
 
 export const releases: Release[] = [
   {
-    version: '1.1.0-beta.1', beta: true, date: '2026-12-26',
+    version: '1.1.0', date: '2026-12-26',
     changes: [
-      { zh: '新增开始使用向导，串联科目与期初设置、数据导入、凭证复核和月度结账流程', en: 'Added a getting-started guide covering opening balances, imports, voucher review and period closing' },
-      { zh: '新增全年示例账套入口，使用独立合成数据演示收支、退款、折旧、税费及结转，便于核对报表结果', en: 'Added a full-year demo workspace with separate synthetic transactions, refunds, depreciation, taxes and closing entries' },
-      { zh: '新增财务资料批量导出，支持 Excel 工作簿和 CSV 文件包，便于复核、归档与交接', en: 'Added batch financial exports as an Excel workbook or CSV archive for review, archiving and handover' },
-      { zh: '完善核算校验，覆盖借贷余额方向、累计折旧、增值税留抵、所得税累计取数和现金流收支口径', en: 'Strengthened accounting validation for balances, accumulated depreciation, VAT credits, cumulative income tax and cash flows' },
-      { zh: '加强凭证与结账保护，完善编号唯一性、修改留痕、冲销关联、折旧撤销及结账前检查', en: 'Strengthened voucher numbering, revision history, reversal links, depreciation rollback and pre-close checks' },
-      { zh: '优化更新体验，修复重复下载与差分回退二次下载；测试通道支持记住选择并正确识别转正式版', en: 'Improved updates with download deduplication, no differential fallback re-downloads, remembered channel preferences and correct prerelease ordering' },
+      { zh: '测试版转为正式版：新增业务场景预设、全年示例、财务资料批量导出和月末检查', en: 'Promoted to stable with scenario presets, a full-year demo, batch financial exports and month-end review' },
+      { zh: '报表金额可展开贡献分录，再查看凭证及关联业务来源；税费展示规则与取数快照', en: 'Trace report amounts to contributing entries, vouchers and linked sources, with tax-rule snapshots' },
+      { zh: '修正经营所得 9 万元税档、折旧最后一期尾差、停用科目贷方发生额和账簿金额精度', en: 'Corrected the income-tax bracket, final depreciation rounding, credit-only inactive accounts and ledger precision' },
+      { zh: '对账增加币种隔离和组合唯一性判断，避免跨币种冲抵及多解组合被自动判为匹配', en: 'Isolated currencies and required unique split groups to avoid unsupported automatic matches' },
+      { zh: '金额输入按分校验，日期采用本地日历；优化弹窗键盘操作、表格滚动和错误提示', en: 'Validated integer-cent inputs, used local calendar dates, and improved keyboard dialogs, table scrolling and errors' },
+      { zh: '正式版默认仅接收正式更新，保留备份恢复、到期查看与导出；全部改进经过回归与二进制验收', en: 'Stable-only updates by default, with backups and exports after expiry; changes verified with regression and binary acceptance checks' },
     ],
   },
   {
