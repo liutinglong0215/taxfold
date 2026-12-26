@@ -5,6 +5,7 @@ const fs = require('fs');
 const net = require('net');
 const path = require('path');
 const { downloadUpdate } = require('./update-download.cjs');
+const { loadRenderer } = require('./renderer-load.cjs');
 
 const BACKEND_START_TIMEOUT_MS = 60000;
 // The backend is built with PyInstaller; its name differs per platform.
@@ -92,7 +93,7 @@ async function waitForBackend(url, logPath) {
   return false;
 }
 
-function createWindow(url) {
+async function createWindow(url) {
   const win = new BrowserWindow({
     width: 1280,
     height: 800,
@@ -118,7 +119,15 @@ function createWindow(url) {
     return { action: 'deny' };
   });
 
-  win.loadURL(url);
+  try {
+    await loadRenderer(win, url);
+  } catch (error) {
+    logStream?.write(`renderer startup failed: ${error.message}\n`);
+    dialog.showErrorBox('Taxfold failed to open', 'The local page could not be loaded. Please restart Taxfold.');
+    win.destroy();
+    app.quit();
+    return null;
+  }
   setupAutoUpdater(win);
   return win;
 }
@@ -209,7 +218,7 @@ if (!gotLock) {
 
     const url = await startBackend();
     if (!url) return;
-    createWindow(url);
+    await createWindow(url);
 
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow(url);

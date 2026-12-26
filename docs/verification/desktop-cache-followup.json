@@ -1,0 +1,23 @@
+{
+  "passed": 4,
+  "input": "synthetic cached Beta page, same HTTP origin and profile, stable resources replace Beta",
+  "beforeFix": "1.1.0-beta.1",
+  "afterFix": "1.1.0",
+  "checks": [
+    "latest HTML and script loaded after HTTP cache refresh",
+    "synthetic login localStorage retained",
+    "theme localStorage retained",
+    "cookies retained"
+  ],
+  "limitations": "isolated Electron cache acceptance, not a full NSIS installation test",
+  "scope": "source follow-up after 1.1.0; not included in the published 1.1.0 installer",
+  "desktop_unit_tests_passed": 13,
+  "spa_cache_test_passed": 1,
+  "packaged_desktop_ui": {
+    "passed": 15,
+    "rendered_states": 47,
+    "includes": "real packaged startup and stable About page",
+    "package_module_equals_source": true,
+    "backend_html_cache_header": "verified against backend source; packaged backend unchanged in this local desktop-only check"
+  }
+}

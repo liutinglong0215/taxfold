@@ -8,7 +8,7 @@
 | 跨月合并到账 | [settlement-A.csv](settlement-A.csv) | [settlement-B.csv](settlement-B.csv) | 同批次 60.00 + 40.00 匹配 100.00；3 月 31 日与 4 月 1 日原始日期保留 |
 | 分次付款 | [invoices-A.csv](invoices-A.csv) | [invoices-B.csv](invoices-B.csv) | 同一应收关联号下，100.00 + 200.00 匹配 300.00 |
 
-规则与预期结果提供为 [cases.json](cases.json)。在当前开发版选择相应业务场景即可应用预设，也可按 JSON 手工配置。预设不会联网下载数据，也不会自动忽略手续费。
+规则与预期结果提供为 [cases.json](cases.json)。在 1.1.0 正式版选择相应业务场景即可应用预设，也可按 JSON 手工配置。预设不会联网下载数据，也不会自动忽略手续费。
 
 ## 验证方式
 
