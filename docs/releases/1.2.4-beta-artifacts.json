@@ -1,0 +1,54 @@
+{
+  "version": "1.2.4-beta",
+  "status": "local candidate; not published to Releases",
+  "platform": "Windows x64",
+  "file": "Taxfold-Setup-1.2.4-beta.exe",
+  "bytes": 214372626,
+  "sha256": "171c73fd239651829b087c71353a6489c5f5fbc692dfd198a20c820692851ff2",
+  "sha512": "DZDSima6FBXxaMSUL57vptD9GDzHQ618hlgMrxLIhtc12+Ts3YYgAy5bq+L8PXmf1W5wPsJT+L28+0bNUe9jQA==",
+  "backend_sha256": "04f8e99f3d1358f8903084aec4efe0c2b121a8c386882b8ac1653f254b68e5f4",
+  "passed": 5,
+  "checks": [
+    "installer ASAR matches the accepted app, version and current desktop source",
+    "installer includes usable app-update.yml with the expected repository, channel and updater cache",
+    "installer backend matches source build and all binary acceptance reports",
+    "every installed web resource matches the final build and accepted unpacked directory",
+    "Beta update metadata matches installer version, exact size and SHA512"
+  ],
+  "web_files": [
+    {
+      "name": "assets/index-BaDnE3MO.css",
+      "sha256": "69a4573a4bb0ef2e4e269973d0e6b42820fa01cf52561e16946fb915e1897ca4"
+    },
+    {
+      "name": "assets/index-DTizm1P6.js",
+      "sha256": "2d5187ebf12962056fae35b03a26088afa95f44a6df4a564b30465eac98cbb5e"
+    },
+    {
+      "name": "index.html",
+      "sha256": "c5431785fdf0b0000df8df0b142fac71c6a3f22929c2d4c6af286fe180a4feee"
+    }
+  ],
+  "assets": [
+    {
+      "name": "beta.yml",
+      "bytes": 358,
+      "sha256": "ac365708f1c44639716b030e8a76e01f3f2e6e9ca7e265243a44e1d1ee197866"
+    },
+    {
+      "name": "Taxfold-Setup-1.2.4-beta.exe",
+      "bytes": 214372626,
+      "sha256": "171c73fd239651829b087c71353a6489c5f5fbc692dfd198a20c820692851ff2"
+    },
+    {
+      "name": "Taxfold-Setup-1.2.4-beta.exe.blockmap",
+      "bytes": 223087,
+      "sha256": "430044a6a06858e7b040ac72e9443da504747c01ca8886a6a0a992d68e66da5c"
+    },
+    {
+      "name": "Taxfold-Setup-1.2.4-beta.exe.sha256",
+      "bytes": 95,
+      "sha256": "1225e5c4f07942cb1ce413f8b30ac95abe54feaacbc56af6da147a70c2f89a98"
+    }
+  ]
+}

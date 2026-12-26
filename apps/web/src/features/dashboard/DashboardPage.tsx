@@ -23,12 +23,12 @@ const CHIP = {
 
 function StatCard({ label, value, icon: Icon, color = 'blue', foot }: { label: string; value?: React.ReactNode; icon: any; color?: keyof typeof CHIP; foot?: React.ReactNode }) {
   return (
-    <div className={`${CARD} p-5`}>
+    <div className={`${CARD} min-w-0 p-5`}>
       <div className="flex items-center justify-between mb-3">
         <span className="text-sm text-gray-500 dark:text-gray-400">{label}</span>
         <span className={`p-2 rounded-lg ${CHIP[color]}`}><Icon size={16} /></span>
       </div>
-      <div className="text-2xl font-bold">{value ?? '—'}</div>
+      <div className="flex flex-wrap items-baseline gap-x-1 text-xl 2xl:text-2xl font-bold tabular-nums">{value ?? '—'}</div>
       {foot && <div className="text-xs text-gray-400 mt-1">{foot}</div>}
     </div>
   );
@@ -56,7 +56,7 @@ export function DashboardPage() {
   const matchRate = (d.match_rate * 100).toFixed(1);
   const locale = lang === 'zh' ? 'zh-CN' : 'en-US';
   const amount = (v: unknown) => Number(v ?? 0).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const money = (v: unknown) => <>{amount(v)} <small className="text-sm font-medium text-gray-400">{t('dash.unit')}</small></>;
+  const money = (v: unknown) => <><span className="whitespace-nowrap">{amount(v)}</span><small className="text-sm font-medium text-gray-400">{t('dash.unit')}</small></>;
   const pct = (v: unknown) => (v === null || v === undefined ? null : Number(v).toFixed(1));
   const current = PERIODS.find((p) => p.key === period)!;
   const monthLabel = (m: string) => new Date(`${m}-01T00:00:00`).toLocaleDateString(locale, { month: 'short' });
@@ -71,16 +71,23 @@ export function DashboardPage() {
     : `${tf('dash.refundCount', { count: a.refund_count })} · ${tf('dash.refundPct', { pct: refundPct })}`;
 
   const trend = (a.trend ?? []) as { month: string; income_total: string; net_profit: string }[];
-  const trendMax = Math.max(0, ...trend.map((m) => Math.max(Number(m.income_total), Math.abs(Number(m.net_profit)))));
-  const bar = (v: number) => (trendMax > 0 ? (Math.abs(v) / trendMax) * 120 : 0);
+  const trendValues = trend.flatMap(m => [Number(m.income_total), Number(m.net_profit)]);
+  const trendMax = Math.max(0, ...trendValues);
+  const trendMin = Math.min(0, ...trendValues);
+  const trendRange = trendMax - trendMin || 1;
+  const zeroLine = (trendMax / trendRange) * 100;
+  const barPosition = (value: number) => ({
+    top: `${((trendMax - Math.max(0, value)) / trendRange) * 100}%`,
+    height: `${(Math.abs(value) / trendRange) * 100}%`,
+  });
   const expenseMax = Math.max(0, ...a.expenses.map((e: any) => Number(e.amount)));
 
   return (
-    <div className="p-8 max-w-5xl">
+    <div className="page-content">
       {!a.has_vouchers && <div className="mb-5 text-sm p-4 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-800 dark:text-blue-200">
         <Link to="/start" className="underline">{lang === 'zh' ? '首次使用：体验全年示例账套，或建立我的账套' : 'Get started: explore a full-year demo or create your workspace'}</Link>
       </div>}
-      <div className="flex items-end justify-between gap-4 mb-6">
+      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div>
           <h1 className="text-xl font-bold">{t('dash.title')}</h1>
           <Link to="/reports?tab=periods" className="inline-block mt-2 text-sm text-blue-600 underline">{lang === 'zh' ? '月末检查 →' : 'Month-end review →'}</Link>
@@ -97,14 +104,14 @@ export function DashboardPage() {
       </div>
 
       <h2 className="text-sm font-semibold mb-3">{t('dash.recon')}</h2>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-8">
         <StatCard label={t('dash.datasets')} value={d.total_datasets} icon={Database} color="blue" />
         <StatCard label={t('dash.jobs')} value={d.total_jobs} icon={GitMerge} color="blue" />
         <StatCard label={t('dash.matched')} value={d.matched_records} icon={CheckCircle} color="green" />
         <StatCard label={t('dash.pending')} value={d.pending_review} icon={AlertTriangle} color="amber" />
       </div>
 
-      <div className="flex items-baseline gap-3 mb-3">
+      <div className="flex flex-wrap items-baseline gap-3 mb-3">
         <h2 className="text-sm font-semibold">{t('dash.biz')}</h2>
         {a.has_vouchers && (
           <span className="text-xs text-gray-400">{tf('dash.bizRange', { start: fmtDate(a.start), end: fmtDate(a.end) })}</span>
@@ -115,7 +122,7 @@ export function DashboardPage() {
         <div className={`${CARD} p-8 text-center text-sm text-gray-400 mb-8`}>{t('dash.noVouchers')}</div>
       ) : (
         <>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+          <div className="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
             <StatCard label={t('dash.income')} value={money(a.income_total)} icon={TrendingUp} color="blue" foot={incomeFoot} />
             <StatCard label={t('dash.netProfit')} value={money(a.net_profit)} icon={CircleDollarSign} color="green"
               foot={margin === null ? undefined : tf('dash.profitMargin', { pct: margin })} />
@@ -125,38 +132,43 @@ export function DashboardPage() {
               foot={a.tax ? tf('dash.taxFoot', { start: fmtDate(a.tax.period_start), end: fmtDate(a.tax.period_end), rule: a.tax.rule_name }) : t('dash.taxNone')} />
           </div>
 
-          <div className="grid md:grid-cols-5 gap-4">
-            <div className={`${CARD} p-5 md:col-span-3`}>
-              <div className="flex items-center justify-between mb-4">
+          <div className="grid xl:grid-cols-5 gap-4">
+            <div className={`${CARD} min-w-0 p-5 xl:col-span-3`} data-dashboard-trend>
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <h3 className="text-sm font-semibold">{t('dash.trend')}</h3>
-                <div className="flex gap-4 text-xs text-gray-500">
+                <div className="flex flex-wrap gap-4 text-xs text-gray-500">
                   <span><i className="inline-block w-2.5 h-2.5 rounded-sm bg-blue-500 mr-1.5 align-middle" />{t('dash.income')}</span>
                   <span><i className="inline-block w-2.5 h-2.5 rounded-sm bg-green-500 mr-1.5 align-middle" />{t('dash.netProfit')}</span>
+                  {trendMin < 0 && <span><i className="inline-block w-2.5 h-2.5 rounded-sm bg-red-400 mr-1.5 align-middle" />{lang === 'zh' ? '负值' : 'Negative'}</span>}
                 </div>
               </div>
-              <div className="flex items-end gap-3">
-                {trend.map((m) => {
-                  const income = Number(m.income_total);
-                  const profit = Number(m.net_profit);
-                  return (
-                    <div key={m.month} className="flex-1 flex flex-col items-center gap-2">
-                      <div className="h-[120px] flex items-end gap-1">
-                        <div className="w-5 rounded-t bg-blue-500" style={{ height: bar(income) }} title={amount(m.income_total)} />
-                        {profit >= 0
-                          ? <div className="w-5 rounded-t bg-green-500" style={{ height: bar(profit) }} title={amount(m.net_profit)} />
-                          : <div className="w-5" />}
-                      </div>
-                      <div className="h-8 flex items-start gap-1">
-                        {profit < 0 && <div className="w-5 rounded-b bg-red-400" style={{ height: bar(profit) }} title={amount(m.net_profit)} />}
-                      </div>
-                      <span className="text-xs text-gray-400">{monthLabel(m.month)}</span>
+              {trend.length === 0 ? <p className="h-48 flex items-center justify-center text-sm text-gray-400">{t('dash.noData')}</p> : <>
+                <div className="relative h-48" data-trend-plot role="group" aria-label={t('dash.trend')}>
+                  <div className="absolute inset-x-0 inset-y-3 flex">
+                    <div className="absolute inset-x-0 border-t border-gray-300 dark:border-gray-600" style={{ top: `${zeroLine}%` }} data-trend-zero>
+                      <span className="absolute left-0 -translate-y-1/2 bg-white dark:bg-gray-900 pr-1 text-[10px] text-gray-400">0</span>
                     </div>
-                  );
-                })}
-              </div>
+                    {trend.map(m => <div key={m.month} className="relative flex-1 min-w-0" data-trend-month={m.month}>
+                      {([
+                        [m.income_total, t('dash.income'), 'right-1/2 mr-0.5', 'bg-blue-500'],
+                        [m.net_profit, t('dash.netProfit'), 'left-1/2 ml-0.5', 'bg-green-500'],
+                      ] as const).map(([value, label, position, positiveColor]) => {
+                        const numeric = Number(value);
+                        const description = `${m.month} ${label}: ${amount(value)}`;
+                        return <div key={label} role="img" aria-label={description} title={description} data-trend-value={value}
+                          className={`absolute w-3 sm:w-4 xl:w-5 ${position} ${numeric < 0 ? 'rounded-b bg-red-400' : `rounded-t ${positiveColor}`}`}
+                          style={barPosition(numeric)} />;
+                      })}
+                    </div>)}
+                  </div>
+                </div>
+                <div className="grid mt-2 text-xs text-center text-gray-400" style={{ gridTemplateColumns: `repeat(${trend.length}, minmax(0, 1fr))` }} data-trend-labels>
+                  {trend.map(m => <span key={m.month}>{monthLabel(m.month)}</span>)}
+                </div>
+              </>}
             </div>
 
-            <div className={`${CARD} p-5 md:col-span-2`}>
+            <div className={`${CARD} min-w-0 p-5 xl:col-span-2`}>
               <h3 className="text-sm font-semibold mb-1">{t('dash.expenses')}</h3>
               <p className="text-xs text-gray-400 mb-3">{t('dash.expenseShare')}</p>
               {a.expenses.length === 0 ? (
@@ -175,7 +187,7 @@ export function DashboardPage() {
             </div>
           </div>
 
-          <div className={`${CARD} mt-4 grid grid-cols-2 md:grid-cols-5 divide-y md:divide-y-0 md:divide-x divide-gray-100 dark:divide-gray-800 overflow-hidden`}>
+          <div className={`${CARD} mt-4 grid grid-cols-2 xl:grid-cols-5 divide-y xl:divide-y-0 xl:divide-x divide-gray-100 dark:divide-gray-800 overflow-hidden`} data-dashboard-balances>
             {a.balances.map((b: any) => (
               <div key={b.code} className="p-4">
                 <div className="text-xs text-gray-500">{b.name}</div>

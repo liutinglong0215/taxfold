@@ -7,6 +7,14 @@ export function isBetaVersion(version: string): boolean {
 
 export const releases: Release[] = [
   {
+    version: '1.2.4-beta', date: '2026-12-26', beta: true,
+    changes: [
+      {zh:'所有业务页面统一铺满侧栏右侧可用宽度，按窗口尺寸保留一致边距',en:'Business pages fill the available content width with responsive spacing'},
+      {zh:'修复总览趋势图负值柱越界：收入与净利润共用零轴及比例，正负区域与月份标签分开',en:'Keep positive and negative trend bars within a shared scale and zero axis, separate from month labels'},
+      {zh:'完善窄窗口图表排列，保留自动更新配置恢复和中文PDF解析修复',en:'Improve narrow-window chart layout while retaining updater recovery and Chinese PDF extraction fixes'},
+    ],
+  },
+  {
     version: '1.2.3-beta', date: '2026-12-26', beta: true,
     changes: [
       {zh:'修复自动更新缺少 app-update.yml 时下载失败；目录打包及安装包均包含更新配置',en:'Include updater configuration in directory builds and installers to fix missing app-update.yml download failures'},

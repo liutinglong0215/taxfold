@@ -19,7 +19,8 @@
     "1.2.0-beta",
     "1.2.1-beta",
     "1.2.2-beta",
-    "1.2.3-beta"
+    "1.2.3-beta",
+    "1.2.4-beta"
   ],
   "capabilities": [
     {
@@ -128,6 +129,12 @@
       "status": "prerelease",
       "version": "1.2.3-beta",
       "evidence": "docs/verification/1.2.3-beta.md"
+    },
+    {
+      "name": "全宽业务页面、共用零轴趋势图及六档窗口验收",
+      "status": "prerelease",
+      "version": "1.2.4-beta",
+      "evidence": "docs/verification/1.2.4-beta.md"
     }
   ],
   "boundaries": [
@@ -139,5 +146,5 @@
     "单项及汇总金额绝对值须小于1万亿元；组合匹配有搜索上限，多解保留人工复核"
   ],
   "latest_stable": "1.1.0",
-  "latest_prerelease": "1.2.3-beta"
+  "latest_prerelease": "1.2.4-beta"
 }

@@ -72,7 +72,7 @@ export function DataPage() {
   };
 
   return (
-    <div className="p-8 max-w-3xl">
+    <div className="page-content">
       <div className="mb-6">
         <h1 className="text-xl font-bold">{t('dat.title')}</h1><Link className="text-sm text-blue-600 underline" to="/operations?tab=archive">自动备份与恢复演练</Link>
         <p className="text-sm text-gray-500 mt-1">{t('dat.subtitle')}</p>

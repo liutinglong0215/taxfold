@@ -30,7 +30,7 @@ export function OnboardingPage() {
     finally { setBusy(false); }
   };
   return (
-    <div className="p-8 max-w-4xl">
+    <div className="page-content">
       <h1 className="text-xl font-bold">{enhancedWorkflowEnabled ? t('start.title') : zh ? '建立账套' : 'Create a workspace'}</h1>
       <p className="text-sm text-gray-500 mt-2 mb-6">{enhancedWorkflowEnabled ? (zh ? '从完整示例了解结果，或为自己的企业建立独立账套。' : 'Explore a complete synthetic example, or start a separate workspace for your company.') : (zh ? '为企业建立独立账套，开始导入和记账。' : 'Create a separate workspace to start importing and bookkeeping.')}</p>
       {error && <p role="alert" className="mb-4 text-sm text-red-600">{error}</p>}

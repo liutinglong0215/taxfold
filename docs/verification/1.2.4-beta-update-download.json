@@ -1,0 +1,17 @@
+{
+  "version": "1.2.4-beta",
+  "asar_sha256": "c06e907e16e5fd791bdfce2cde52a79055e43daffa326f8f50fc4140656061bb",
+  "config_sha256": "b7c1d424a335792dae2b0bdf1098b4d66fe12cd737b225045d045b88db8ae3ca",
+  "passed": 6,
+  "checks": [
+    "real packaged updater reads bundled app-update.yml and downloads SHA512-verified bytes into its cache",
+    "concurrent clicks and a completed download do not start a second transfer",
+    "missing installed config recovers using writable profile and completes a real download without writing to installation directory",
+    "corrupted transfer is rejected by the real SHA512 verifier and never becomes installable",
+    "a rejected transfer can be retried successfully without restarting the application",
+    "all scenarios leave packaged configuration untouched and never install or restart"
+  ],
+  "target": "real electron-updater from final packaged ASAR",
+  "data": "synthetic local HTTP server and isolated temporary profiles",
+  "limits": "Exercises discovery, download, cache, config recovery and SHA512 verification. Never runs synthetic installer bytes or modifies the installed application."
+}

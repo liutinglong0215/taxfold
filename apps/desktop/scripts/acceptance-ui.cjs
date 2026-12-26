@@ -42,10 +42,11 @@ async function main() {
   await expression((token,ws,version)=>{localStorage.setItem('dl_token',token);localStorage.setItem('dl_workspace',ws);localStorage.setItem('taxfold_seen_version',version);localStorage.setItem('taxfold_lang','zh');sessionStorage.clear()},auth.access_token,demo.id,expectedVersion);
 
   const routes=['dashboard','datasets','reconciliation','discrepancies','vouchers','ledger','reports','tax','assets','invoices','data','start','about'];
-  for(const [width,height] of [[1024,768],[1280,800],[1440,1000]]) {
+  for(const [width,height] of (args.includes('--layout')?[[800,768],[1024,768],[1280,800],[1440,1000],[1920,1080],[2560,1440]]:[[1024,768],[1280,800],[1440,1000]])) {
     await command('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});await wait(150);
-    for(const route of routes){await navigate(base,'/'+route);await snapshot(width+'-'+route)}
-    if(args.includes('--operations'))for(const tab of ['bank','parties','documents','templates','analysis','archive']){await navigate(base,'/operations?tab='+tab);await snapshot(width+'-operations-'+tab);}
+    async function checkFullWidth(){if(!args.includes('--layout'))return;const state=await expression(()=>{const main=document.querySelector('main'),page=main.querySelector('.page-content');if(!page)throw new Error('Page container missing');const m=main.getBoundingClientRect(),p=page.getBoundingClientRect();return {left:p.left-m.left,width:p.width,available:main.clientWidth,scroll:main.scrollWidth}});assert.ok(Math.abs(state.left)<=1&&Math.abs(state.width-state.available)<=1,'page must fill main width');assert.ok(state.scroll<=state.available+1,'main content overflows');}
+    for(const route of routes){await navigate(base,'/'+route);await checkFullWidth();await snapshot(width+'-'+route)}
+    if(args.includes('--operations'))for(const tab of ['bank','parties','documents','templates','analysis','archive']){await navigate(base,'/operations?tab='+tab);await checkFullWidth();await snapshot(width+'-operations-'+tab);}
     checks.push('all 13 main pages have no document overflow at viewport '+width+'x'+height);
   }
   await navigate(base,'/dashboard');await click('本年');await wait(500);await snapshot('release-dashboard');
@@ -74,6 +75,11 @@ async function main() {
   await navigate(base,'/ledger?start=2026-04-01&end=2026-03-01');assert.ok(await evaluate('document.querySelector("[role=alert]")?.textContent.includes("结束日期不能早于开始日期")'));checks.push('reversed ledger date range produces a readable validation message');
   if(args.includes('--operations'))await require('./acceptance-operations-ui.cjs')({api,token:auth.access_token,workspace:scratch.id,base,navigate,click,expression,evaluate,until,snapshot,key,command,checks,profile,ocrFixture:args.includes('--ocr-fixture')?option('--ocr-fixture'):null,pdfFixture:args.includes('--pdf-fixture')?option('--pdf-fixture'):null});
   if(args.includes('--session'))await require('./acceptance-session-ui.cjs')({api,token:auth.access_token,workspace:scratch.id,base,navigate,click,expression,evaluate,until,snapshot,key,command,checks,profile});
+  if(args.includes('--layout')){
+    await require('./acceptance-layout-ui.cjs')({api,token:auth.access_token,base,navigate,expression,command,snapshot,checks});
+    await expression(id=>localStorage.setItem('dl_workspace',id),demo.id);
+    checks.push('14 business pages and operation tabs fill the main content width at six viewport sizes without horizontal page overflow');
+  }
   await navigate(base,'/dashboard');await click('深色模式');assert.ok(await evaluate('document.documentElement.classList.contains("dark")'));await click('English');
   await command('Page.reload');await until(()=>evaluate('Boolean(document.querySelector("main h1"))'),'reload theme');await wait(200);assert.ok(await evaluate('document.documentElement.classList.contains("dark")'));assert.ok(await evaluate('Boolean([...document.querySelectorAll("button")].find(item=>item.textContent.trim()==="中文"))'));checks.push('theme and language survive a reload');await snapshot('dark-English');
   await click('中文');await click('浅色模式');await navigate(base,'/about');assert.ok(await expression(version=>document.querySelector('main').innerText.includes(version),expectedVersion));assert.equal(!!(await evaluate('document.querySelector("main input[type=checkbox]")?.checked')),expectedVersion.includes('-'));checks.push('build version and update-channel preference match the packaged version');

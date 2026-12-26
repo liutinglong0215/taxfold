@@ -1,7 +1,7 @@
 {
   "name": "taxfold-desktop",
   "productName": "Taxfold",
-  "version": "1.2.3-beta",
+  "version": "1.2.4-beta",
   "private": true,
   "description": "Taxfold desktop application",
   "author": "Taxfold",

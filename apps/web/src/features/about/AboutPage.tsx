@@ -23,7 +23,7 @@ export function AboutPage() {
   const { t, lang } = useI18n();
   const licenseQuery = useQuery({ queryKey: ['license'], queryFn: license.status, retry: false });
   return (
-    <div className="p-8 max-w-3xl">
+    <div className="page-content">
       <h1 className="text-xl font-bold">{t('about.title')}</h1>
       <p className="text-sm text-gray-500 mt-1 flex items-center gap-2">{t('about.version')} v{buildVersion}{betaBuild && <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300 text-[11px] font-medium">Beta</span>}</p>
 

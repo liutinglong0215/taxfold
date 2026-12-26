@@ -131,7 +131,7 @@ export function VouchersPage() {
   };
 
   return (
-    <div className="p-8 max-w-5xl">
+    <div className="page-content">
       <div className="flex items-center justify-between mb-6 gap-4 flex-wrap">
         <div>
           <h1 className="text-xl font-bold">{t("vou.title")}</h1>

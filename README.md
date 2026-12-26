@@ -21,13 +21,13 @@ Taxfold 面向需要核对订单、收款和银行流水的小微企业经营者
 
 **当前正式版：1.1.0**。场景化对账、报表金额追溯、月末检查、开始使用向导和财务资料批量导出均已交付。[能力与版本清单](docs/product/capabilities.json)列出范围；[1.1.0 更新说明](docs/releases/1.1.0.md)列出核算及体验修复。
 
-**最新测试版：[1.2.3-beta](https://github.com/liutinglong0215/taxfold/releases/tag/v1.2.3-beta)**。修复自动更新缺少配置导致下载失败，补齐安装包更新配置并增加缺失恢复。保留中文PDF识别、扫描件本地OCR和旧原件重新解析。[本版更新](docs/releases/1.2.3-beta.md) · [本版验收](docs/verification/1.2.3-beta.md)。正式版保持1.1.0。
+**最新测试版：[1.2.4-beta](https://github.com/liutinglong0215/taxfold/releases/tag/v1.2.4-beta)**。所有业务页面铺满侧栏右侧可用宽度；修复趋势图负值柱越界，正负金额共用零轴和比例，窄窗口卡片按两列排列。[本版更新](docs/releases/1.2.4-beta.md) · [本版验收](docs/verification/1.2.4-beta.md)。正式版保持1.1.0。
 
-出现`app-update.yml`缺失错误的旧版，请从本版Release下载安装包并覆盖安装一次，无需先卸载。旧版的自动下载故障需要通过手动安装本版修复。[此前PDF及财务验收](docs/verification/1.2.2-beta.md)独立保留。
+本版验证前端45项、桌面回归17项、真实桌面44项及136个页面状态，覆盖800至2560像素的六档窗口及七类趋势数据。此前自动更新配置恢复、中文PDF识别和原件重新解析继续保留。旧版出现`app-update.yml`缺失错误时，请下载安装包覆盖安装一次。
 
-![Taxfold 总览](docs/screenshots/dashboard.png)
+![Taxfold 总览](docs/screenshots/1.2.4-beta/dashboard.png)
 
-*界面来自 1.1.0 正式版实际打包程序，使用独立合成账套。*
+*界面来自1.2.4-beta实际打包程序，使用独立合成账套；正式版1.1.0的界面与验收见[历史记录](docs/verification/README.md)。*
 
 <details>
 <summary>查看 1.2.0-beta 新增复核流程界面</summary>
@@ -47,9 +47,20 @@ Taxfold 面向需要核对订单、收款和银行流水的小微企业经营者
 
 </details>
 
+<details>
+<summary>查看1.2.4-beta全宽凭证与负值趋势图</summary>
+
+![全宽凭证](docs/screenshots/1.2.4-beta/vouchers.png)
+
+![亏损趋势](docs/screenshots/1.2.4-beta/trend-loss-only.png)
+
+*均为实际打包程序与合成数据。*
+
+</details>
+
 ## 下载与试用
 
-1. 体验财务工作台及最新修复可下载 [1.2.3-beta 测试版](https://github.com/liutinglong0215/taxfold/releases/tag/v1.2.3-beta)；日常正式版下载 [1.1.0 正式版](https://github.com/liutinglong0215/taxfold/releases/tag/v1.1.0)。[1.0.0](https://github.com/liutinglong0215/taxfold/releases/tag/v1.0.0) 保留作为基础版本。
+1. 体验财务工作台及最新修复可下载 [1.2.4-beta 测试版](https://github.com/liutinglong0215/taxfold/releases/tag/v1.2.4-beta)；日常正式版下载 [1.1.0 正式版](https://github.com/liutinglong0215/taxfold/releases/tag/v1.1.0)。[1.0.0](https://github.com/liutinglong0215/taxfold/releases/tag/v1.0.0) 保留作为基础版本。
 2. 双击安装。安装后可以完全离线使用，不需要另外安装 Python 或 Node.js。
 3. 从本机第一次打开软件起可以**免费试用 30 天**，试用期内全部功能可用，侧边栏会显示剩余天数。
 4. 试用结束后进入历史资料只读模式，仍可查看、导出 Excel/CSV 和备份；新增、修改和重新计算需有效授权。标准价 **¥299/年 · 单台电脑**，详见[价格与服务](#价格与服务)。

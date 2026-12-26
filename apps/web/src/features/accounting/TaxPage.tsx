@@ -105,7 +105,7 @@ export function TaxPage() {
   };
 
   return (
-    <div className="p-8 max-w-5xl">
+    <div className="page-content">
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-xl font-bold">{t('tax.title')}</h1>

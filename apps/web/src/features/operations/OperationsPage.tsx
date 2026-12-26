@@ -70,7 +70,7 @@ export function OperationsPage() {
     ? search.get("tab")!
     : "bank";
   return (
-    <div className="p-6 max-w-7xl">
+    <div className="page-content">
       <h1 className="text-xl font-bold">财务工作台</h1>
       <p className="text-sm text-gray-500 mt-1 mb-5">
         核对资金、处理未结往来和票据，再复核记账与归档

@@ -79,7 +79,7 @@ export function ReportsPage() {
   };
 
   return (
-    <div className="p-8 max-w-5xl">
+    <div className="page-content">
       <div className="mb-6">
         <h1 className="text-xl font-bold">{t('rep.title')}</h1><Link className="text-sm text-blue-600 underline" to="/operations?tab=analysis">期间对比、试算平衡与打印</Link>
         <div className="flex flex-wrap gap-2 mt-3">

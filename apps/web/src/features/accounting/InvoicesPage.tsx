@@ -32,7 +32,7 @@ export function InvoicesPage() {
 
   const check = summary.data?.check;
   return (
-    <div className="p-8 max-w-5xl">
+    <div className="page-content">
       <div className="flex items-center justify-between mb-6 gap-4 flex-wrap">
         <div>
           <h1 className="text-xl font-bold">{t('inv.title')}</h1><Link className="text-sm text-blue-600 underline" to="/operations?tab=documents">上传原件与识别复核</Link>

@@ -45,7 +45,7 @@ export function LedgerPage() {
   const detailName = accounts?.find(a => a.id === detailId);
 
   return (
-    <div className="p-8 max-w-5xl">
+    <div className="page-content">
       <div className="mb-6 flex items-start justify-between gap-4 flex-wrap">
         <div>
         <h1 className="text-xl font-bold">{t('led.title')}</h1>
