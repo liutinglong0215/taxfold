@@ -7,6 +7,15 @@ export function isBetaVersion(version: string): boolean {
 
 export const releases: Release[] = [
   {
+    version: '1.2.2-beta', date: '2026-12-26', beta: true,
+    changes: [
+      {zh:'修复中文电子发票PDF字段为空：按版面关联标签与数值，兼容分散字符、合计金额和购销双方名称',en:'Read Chinese invoice PDFs by page layout, including spaced labels, totals and buyer/seller names'},
+      {zh:'PDF文字不足时自动本地转图OCR，兼容扫描件与金额小数点间空白',en:'Locally render and OCR PDFs with insufficient text, including scanned invoices'},
+      {zh:'未确认原件支持重新解析，保留原件与历史；旧文件重传可刷新旧识别结果',en:'Re-extract unconfirmed originals while preserving files and history; re-uploaded legacy files refresh extraction'},
+      {zh:'星号税额保留人工复核，仅提供差额填入建议；增加缺失字段与多张发票提示',en:'Keep starred tax values for human review, offer explicit difference suggestions, and identify missing fields or multiple invoices'},
+    ],
+  },
+  {
     version: '1.2.1-beta', date: '2026-12-26', beta: true,
     changes: [
       {zh:'修复登录到期后页面仍保留登录状态的问题：自动返回登录页并显示重新登录提示',en:'Expired sessions now return to sign-in automatically with a clear message'},

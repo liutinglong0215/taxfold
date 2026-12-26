@@ -1,0 +1,53 @@
+{
+  "version": "1.2.2-beta",
+  "status": "local candidate; not published to Releases",
+  "platform": "Windows x64",
+  "file": "Taxfold-Setup-1.2.2-beta.exe",
+  "bytes": 214371487,
+  "sha256": "3018d5da8b9872dce48508797ca79c566c54e2669c1ffbc5a5796eae2d443902",
+  "sha512": "+YonD0vESzbf7Ofzb6/NcZGsmWHWz1Iy1Uq7u28XqG2JNr2Z8nhZf5D2Mm8O0JNpyQT6KGMtpZtVUL02R31fxg==",
+  "backend_sha256": "5f833bb0a36b412ae48dafa24bfc0e2d1214a387b1305686c6abb7617b1712e7",
+  "passed": 4,
+  "checks": [
+    "installer ASAR matches the accepted app, version and current desktop source",
+    "installer backend matches source build and all binary acceptance reports",
+    "every installed web resource matches the final build and accepted unpacked directory",
+    "Beta update metadata matches installer version, exact size and SHA512"
+  ],
+  "web_files": [
+    {
+      "name": "assets/index-Dn4bC0g-.js",
+      "sha256": "3f52b33464e1ccfeeab034d316d0d8e1a4bf35acfca981e9f32b531c3399c859"
+    },
+    {
+      "name": "assets/index-DwCylNI3.css",
+      "sha256": "0fa8dd20072d57f586b0937ee5e440dd6570fed3d09faf50bba91c07a2a2d8d6"
+    },
+    {
+      "name": "index.html",
+      "sha256": "00ce532752ff851b37151cc49542109bf2d9f0f1f9e23c5f417ec4ffe257adad"
+    }
+  ],
+  "assets": [
+    {
+      "name": "beta.yml",
+      "bytes": 358,
+      "sha256": "91f2dfa2abeb5e88f082a6b69f2ef3041477a5d16f6de2bfc2962da0a42e30f4"
+    },
+    {
+      "name": "Taxfold-Setup-1.2.2-beta.exe",
+      "bytes": 214371487,
+      "sha256": "3018d5da8b9872dce48508797ca79c566c54e2669c1ffbc5a5796eae2d443902"
+    },
+    {
+      "name": "Taxfold-Setup-1.2.2-beta.exe.blockmap",
+      "bytes": 223164,
+      "sha256": "3f7e63d2aafce6546256c69c1080719ad2fa78974b2ef12b848a36f642820da2"
+    },
+    {
+      "name": "Taxfold-Setup-1.2.2-beta.exe.sha256",
+      "bytes": 95,
+      "sha256": "b4d27438d30d2629bac250f5b45ea4771b57134304bb037ffc68b7941a9d4b60"
+    }
+  ]
+}

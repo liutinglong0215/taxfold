@@ -1001,8 +1001,8 @@ function OperationContent({ tab }: { tab: string }) {
         <Card className="p-5 space-y-4">
           <h2 className="font-semibold">原件与待复核票据</h2>
           <p className="text-sm text-gray-500">
-            支持 XML、OFD、PDF 文字及图片本地
-            OCR。识别不会自动记账，先核对原件和金额。
+            支持 XML、OFD、PDF
+            版面文字及扫描件本地OCR。识别不会自动记账，先核对原件和金额；旧原件可以重新解析。
           </p>
           <input
             aria-label="上传票据原件"
@@ -1022,7 +1022,7 @@ function OperationContent({ tab }: { tab: string }) {
               e.target.value = "";
             }}
           />
-          <Table headings={["文件", "状态", "票号", "操作"]}>
+          <Table headings={["文件", "状态", "票号", "识别结果", "操作"]}>
             {rows?.documents.map((d: any) => (
               <tr key={d.id}>
                 <td className={TD}>{d.filename}</td>
@@ -1040,6 +1040,13 @@ function OperationContent({ tab }: { tab: string }) {
                   {d.confirmed?.invoice_no ||
                     d.extracted.fields?.invoice_no ||
                     "待填写"}
+                </td>
+                <td className={TD}>
+                  {Object.keys(d.extracted?.fields || {}).length === 0
+                    ? "未识别到字段"
+                    : d.extracted?.missing_fields?.length
+                      ? "部分识别，待补填"
+                      : "已提取，待复核"}
                 </td>
                 <td className={TD}>
                   <div className="flex flex-wrap gap-2">
@@ -1110,11 +1117,77 @@ function OperationContent({ tab }: { tab: string }) {
         <Modal title="票据字段复核" wide onClose={() => setDoc(null)}>
           <div className="space-y-3">
             <p className="text-sm">{doc.filename}</p>
+            <p className="text-xs text-gray-500">
+              识别方式：
+              {(
+                {
+                  "pdf-text": "PDF版面文字",
+                  "pdf-local-ocr": "PDF本地OCR",
+                  "local-ocr": "图片本地OCR",
+                  xml: "XML字段",
+                  "ofd-text": "OFD文字",
+                  "pdf-multiple-invoices": "多张发票，需拆分",
+                } as Record<string, string>
+              )[doc.extracted.method] || "待识别"}
+            </p>
+            {!doc.confirmed && (
+              <button
+                className={BTN}
+                disabled={disabled}
+                onClick={async () => {
+                  const result = await act(
+                    () => operation(ws, `/documents/${doc.id}/reextract`, {}),
+                    "已重新解析，请核对字段",
+                  );
+                  if (result) {
+                    setDoc((previous: any) => ({ ...previous, ...result }));
+                    setDocFields({
+                      kind: docFields.kind || "purchase",
+                      ...result.extracted.fields,
+                      counterpart_name:(docFields.kind==='sales'?result.extracted.fields.buyer_name:result.extracted.fields.seller_name)||result.extracted.fields.counterpart_name||'',
+                    });
+                  }
+                }}
+              >
+                {busy ? "正在解析…" : "重新解析原件（刷新未确认字段）"}
+              </button>
+            )}
+            {Object.keys(doc.extracted.fields || {}).length === 0 && (
+              <p role="alert" className="text-sm text-red-600">
+                未识别到有效字段，请重新解析或查看原件；当前未登记发票或生成凭证。
+              </p>
+            )}
+            {error && (
+              <p role="alert" className="text-sm text-red-600">
+                {error}
+              </p>
+            )}
             {doc.extracted.warnings?.map((w: string) => (
               <p key={w} className="text-xs text-amber-700">
                 {w}
               </p>
             ))}
+            {!doc.confirmed && doc.extracted.suggestions?.tax_amount && (
+              <div className="rounded-lg bg-amber-50 dark:bg-amber-900/20 p-3 text-sm">
+                <p>
+                  根据“价税合计－金额”，差额为{" "}
+                  {doc.extracted.suggestions.tax_amount}
+                  。这是计算建议，原票未明确显示税额，请先核对口径。
+                </p>
+                <button
+                  className={BTN + " mt-2"}
+                  disabled={disabled}
+                  onClick={() =>
+                    setDocFields((v: any) => ({
+                      ...v,
+                      tax_amount: doc.extracted.suggestions.tax_amount,
+                    }))
+                  }
+                >
+                  核对后填入税额差额
+                </button>
+              </div>
+            )}
             <Grid>
               {[
                 ["invoice_no", "发票号码"],
@@ -1145,7 +1218,15 @@ function OperationContent({ tab }: { tab: string }) {
                   value={docFields.kind}
                   disabled={!!doc.confirmed}
                   onChange={(e) =>
-                    setDocFields((v: any) => ({ ...v, kind: e.target.value }))
+                    setDocFields((v: any) => ({
+                      ...v,
+                      kind: e.target.value,
+                      counterpart_name:
+                        (e.target.value === "sales"
+                          ? doc.extracted.fields?.buyer_name
+                          : doc.extracted.fields?.seller_name) ||
+                        v.counterpart_name,
+                    }))
                   }
                 >
                   <option value="purchase">进项</option>
@@ -1176,7 +1257,18 @@ function OperationContent({ tab }: { tab: string }) {
             </details>
             <button
               className={BTN_PRIMARY}
-              disabled={disabled || !!doc.confirmed}
+              disabled={
+                disabled ||
+                !!doc.confirmed ||
+                [
+                  "invoice_no",
+                  "invoice_date",
+                  "amount",
+                  "tax_amount",
+                  "total",
+                ].some((key) => !String(docFields[key] ?? "").trim()) ||
+                doc.extracted.method === "pdf-multiple-invoices"
+              }
               onClick={async () => {
                 const result = await act(
                   () =>

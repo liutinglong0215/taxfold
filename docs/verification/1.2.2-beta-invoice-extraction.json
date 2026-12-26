@@ -1,0 +1,13 @@
+{
+  "status": "compiled backend acceptance",
+  "passed": 4,
+  "checks": [
+    "actual supplied Chinese PDF: expected number, date, counterpart and net/total extracted; starred tax remains unconfirmed",
+    "reextract stored original without re-uploading and keep its original bytes",
+    "parsing and reextracting do not create accounting vouchers",
+    "packaged PDFium and local OCR process a real scanned Chinese PDF without external services"
+  ],
+  "backend_sha256": "5f833bb0a36b412ae48dafa24bfc0e2d1214a387b1305686c6abb7617b1712e7",
+  "privacy": "User original remained local. This report omits invoice field values and source file path.",
+  "version": "1.2.2-beta"
+}

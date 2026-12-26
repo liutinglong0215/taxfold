@@ -50,6 +50,8 @@ run(
     '--collect-all', 'onnxruntime',
     '--collect-all', 'reportlab',
     '--hidden-import', 'pypdf',
+    '--collect-all', 'pypdfium2',
+    '--collect-all', 'pypdfium2_raw',
     '--hidden-import', 'PIL.Image',
     '--hidden-import', 'uvicorn.logging',
     '--hidden-import', 'uvicorn.loops.auto',

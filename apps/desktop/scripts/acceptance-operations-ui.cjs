@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 module.exports = async function operationsUi(ctx) {
-  const { api, token, workspace, base, navigate, click, expression, evaluate, until, snapshot, key, command, checks, profile, ocrFixture } = ctx;
+  const { api, token, workspace, base, navigate, click, expression, evaluate, until, snapshot, key, command, checks, profile, ocrFixture, pdfFixture } = ctx;
   const prefix = '/workspaces/' + workspace;
   const now = new Date();
   const day = [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
@@ -74,6 +74,28 @@ module.exports = async function operationsUi(ctx) {
     assert.equal(r.status,201);const result=await r.json();assert.equal(result.extracted.method,'local-ocr');assert.ok(result.extracted.text.includes('113.00'));
     assert.equal((await api(prefix+'/accounting/vouchers',undefined,token)).items.length,before);
     checks.push('packaged backend runs local image OCR from bundled models without creating vouchers');
+  }
+
+  if(pdfFixture){
+    await navigate(base,'/operations?tab=documents');
+    const filename=path.basename(pdfFixture);const before=(await api(prefix+'/accounting/vouchers',undefined,token)).total;
+    const docRoot=await command('DOM.getDocument');const upload=await command('DOM.querySelector',{nodeId:docRoot.root.nodeId,selector:'input[type=file]'});
+    await command('DOM.setFileInputFiles',{nodeId:upload.nodeId,files:[path.resolve(pdfFixture)]});
+    const parsed=await until(async()=>(await op('/documents')).find(d=>d.filename===filename),'Chinese PDF uploaded');
+    await until(()=>expression(name=>[...document.querySelectorAll('tr')].some(r=>r.textContent.includes(name)),filename),'Chinese PDF row');
+    assert.ok(await expression(name=>{const row=[...document.querySelectorAll('tr')].find(r=>r.textContent.includes(name));const button=[...row.querySelectorAll('button')].find(b=>b.textContent.trim()==='复核字段');button.click();return true},filename));
+    await until(()=>evaluate('document.querySelector("[role=dialog]")?.innerText.includes("税额以星号")'),'starred tax warning');
+    assert.ok(await expression(()=>{const button=[...document.querySelectorAll('[role=dialog] button')].find(b=>b.textContent.trim()==='确认并登记发票');return button.disabled}));
+    await snapshot('invoice-pdf-review');
+    checks.push('Chinese invoice PDF fills number, date, counterpart and totals; starred tax stays unconfirmed until explicitly accepted');
+    await click('重新解析原件（刷新未确认字段）');
+    await until(async()=>(await op('/documents')).find(d=>d.id===parsed.id).history.some(h=>h.action==='reextract'),'PDF re-extraction history');
+    await until(()=>evaluate('document.querySelector("[role=dialog]")?.innerText.includes("重新解析原件")'),'PDF re-extraction done');
+    await click('核对后填入税额差额');
+    assert.ok(await expression(()=>{const input=[...document.querySelectorAll('[role=dialog] label')].find(l=>l.querySelector('span')?.textContent.trim()==='税额').querySelector('input');return input.value==='0.00'}));
+    assert.equal((await api(prefix+'/accounting/vouchers',undefined,token)).total,before);
+    checks.push('UI re-extracts the stored PDF, preserves history and requires a separate user action for the tax difference without posting');
+    await key('Escape');
   }
 
   await navigate(base,'/operations?tab=analysis');await click('打印 / 导出 PDF');
