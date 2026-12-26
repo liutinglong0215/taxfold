@@ -40,7 +40,6 @@
     "beta.yml aliases the stable installer for old Beta clients"
   ],
   "limitations": [
-    "unsigned installer",
     "interactive NSIS installation and full on-device upgrade not manually completed"
   ]
 }

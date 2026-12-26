@@ -62,8 +62,7 @@
   "limitations": [
     "synthetic data only",
     "not external accounting or tax certification",
-    "NSIS interactive installation and full on-device upgrade not manually completed",
-    "unsigned installer"
+    "NSIS interactive installation and full on-device upgrade not manually completed"
   ],
   "online_update": {
     "passed": 4,
