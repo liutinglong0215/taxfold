@@ -1,0 +1,33 @@
+{
+  "scope": "supplied compiled backend acceptance",
+  "backend_version": "1.2.0-beta",
+  "backend_sha256": "ec80994092ae30365b3d529e476909c72139aaa072284263b60e2afcec1a09ee",
+  "data": "isolated synthetic workspace only",
+  "passed": 23,
+  "checks": [
+    "income:net-profit",
+    "income:income-total",
+    "income:expense-total",
+    "balance:asset-total",
+    "balance:liability-total",
+    "balance:equity-total",
+    "balance:1602",
+    "cash:operating:inflow",
+    "cash:operating:outflow",
+    "cash:operating:net",
+    "cash:investing:inflow",
+    "cash:investing:outflow",
+    "cash:investing:net",
+    "cash:financing:inflow",
+    "cash:financing:outflow",
+    "cash:financing:net",
+    "voucher:original-business-rows",
+    "month-end:read-only-review",
+    "month-end:empty-period-warning",
+    "engine:public-sample:orders",
+    "engine:public-sample:settlement",
+    "voucher:batch-receipt-three-source-rows",
+    "engine:public-sample:invoices"
+  ],
+  "limits": "No real-company reconciliation or tax-policy certification is implied."
+}

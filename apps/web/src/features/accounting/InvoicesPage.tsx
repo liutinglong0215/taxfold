@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useReadOnly } from '../../app/useReadOnly';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -34,7 +35,7 @@ export function InvoicesPage() {
     <div className="p-8 max-w-5xl">
       <div className="flex items-center justify-between mb-6 gap-4 flex-wrap">
         <div>
-          <h1 className="text-xl font-bold">{t('inv.title')}</h1>
+          <h1 className="text-xl font-bold">{t('inv.title')}</h1><Link className="text-sm text-blue-600 underline" to="/operations?tab=documents">上传原件与识别复核</Link>
           <p className="text-sm text-gray-500 mt-1">{t('inv.subtitle')}</p>
         </div>
         <button disabled={readOnly} onClick={() => setShowNew(true)} className={`${BTN_PRIMARY} flex items-center gap-2`}><Plus size={16} />{t('inv.new')}</button>

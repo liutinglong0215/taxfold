@@ -7,6 +7,17 @@ export function isBetaVersion(version: string): boolean {
 
 export const releases: Release[] = [
   {
+    version: '1.2.0-beta', date: '2026-12-26', beta: true,
+    changes: [
+      {zh:'新增财务工作台：资金余额核对、未达项说明、客户供应商、部分核销、退款及账龄',en:'New finance workspace with balance reconciliation, parties, allocations, refunds and aging'},
+      {zh:'导入增加来源模板、金额预检与重复检查，资金来源防止跨任务重复入账',en:'Reusable import mappings, amount previews, duplicate checks and source-level posting protection'},
+      {zh:'新增原件保存、XML/OFD/PDF文字提取及图片本地OCR，确认后生成待复核草稿',en:'Original documents with local extraction and OCR, human confirmation and voucher drafts'},
+      {zh:'凭证支持草稿记账、复制与修改记录，增加常用模板、周期草稿和分类建议',en:'Draft posting, copying, history, reusable templates, monthly drafts and classification suggestions'},
+      {zh:'新增期间对比、试算平衡、项目部门利润、PDF打印及资产处置',en:'Comparative reports, trial balance, project and department profit, PDF exports and asset disposal'},
+      {zh:'新增自动备份、保留策略、恢复演练和月末复核快照；升级启动刷新界面缓存',en:'Automatic verified backups, retention, restore rehearsal, month-end snapshots and fresh renderer loading'},
+    ],
+  },
+  {
     version: '1.1.0', date: '2026-12-26',
     changes: [
       { zh: '测试版转为正式版：新增业务场景预设、全年示例、财务资料批量导出和月末检查', en: 'Promoted to stable with scenario presets, a full-year demo, batch financial exports and month-end review' },

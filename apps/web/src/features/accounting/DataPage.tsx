@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, Upload, Trash2 } from 'lucide-react';
@@ -73,7 +74,7 @@ export function DataPage() {
   return (
     <div className="p-8 max-w-3xl">
       <div className="mb-6">
-        <h1 className="text-xl font-bold">{t('dat.title')}</h1>
+        <h1 className="text-xl font-bold">{t('dat.title')}</h1><Link className="text-sm text-blue-600 underline" to="/operations?tab=archive">自动备份与恢复演练</Link>
         <p className="text-sm text-gray-500 mt-1">{t('dat.subtitle')}</p>
       </div>
       {error && <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 text-red-700 text-sm rounded-lg">{error}</div>}

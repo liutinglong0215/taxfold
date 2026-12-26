@@ -166,8 +166,8 @@ const dict = {
   'ds.keep': ['（保持原样）', ' (keep as-is)'],
   'ds.importing': ['导入中…', 'Importing…'],
   'ds.import': ['导入', 'Import'],
-  'ds.importDone': ['导入已开始！', 'Import started successfully!'],
-  'ds.importDoneHint': ['正在后台处理数据，刷新后可查看状态。', 'Processing rows in the background. Refresh to see the status.'],
+  'ds.importDone': ['导入处理已完成', 'Import processing completed'],
+  'ds.importDoneHint': ['有效数据已保存，可关闭窗口查看数据集。', 'Valid rows have been saved. Close this dialog to review the dataset.'],
 
   'recon.title': ['对账任务', 'Reconciliation Jobs'],
   'recon.subtitle': ['比较数据集并找出差异', 'Compare datasets and detect discrepancies'],
@@ -298,7 +298,7 @@ const dict = {
   'vou.deleteConfirm': ['确定删除这张凭证吗？', 'Delete this voucher?'],
   'vou.import': ['批量导入', 'Import'],
   'vou.template': ['下载导入模板', 'Download template'],
-  'vou.importHint': ['支持 CSV 和 Excel。列名为：凭证日期、凭证号、摘要、科目代码、借方金额、贷方金额。凭证号相同的行会合并成一张凭证，借贷不平衡的凭证会被跳过。', 'CSV or Excel with columns: voucher date, voucher no., summary, account code, debit, credit. Rows with the same voucher number form one voucher; unbalanced vouchers are skipped.'],
+  'vou.importHint': ['导入后先保存为草稿，复核记账后计入报表。支持 CSV 和 Excel。列名为：凭证日期、凭证号、摘要、科目代码、借方金额、贷方金额。凭证号相同的行会合并成一张凭证，借贷不平衡的凭证会被跳过。', 'Imported vouchers are drafts until reviewed and posted. CSV or Excel with columns: voucher date, voucher no., summary, account code, debit, credit. Rows with the same voucher number form one voucher; unbalanced vouchers are skipped.'],
   'vou.importResult': ['已导入 {created} 张，跳过 {skipped} 张', 'Imported {created}, skipped {skipped}'],
   'vou.saved': ['凭证已保存', 'Voucher saved'],
 
@@ -364,6 +364,10 @@ const dict = {
   'vou.source.depreciation': ['计提折旧', 'Depreciation'],
   'vou.source.closing': ['期末结转', 'Closing entry'],
   'vou.source.import': ['导入', 'Import'],
+  'vou.source.settlement': ['收付款业务', 'Settlement'],
+  'vou.source.settlement_reversal': ['收付款业务撤销', 'Settlement reversal'],
+  'vou.source.document': ['原件草稿', 'From original document'],
+  'vou.source.disposal': ['资产处置', 'Asset disposal'],
 
   'led.openingBalances': ['期初余额', 'Opening balances'],
   'led.auxiliary': ['往来明细', 'Receivable/payable detail'],

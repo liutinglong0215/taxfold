@@ -26,6 +26,7 @@ import { AssetsPage } from '../features/accounting/AssetsPage';
 import { InvoicesPage } from '../features/accounting/InvoicesPage';
 import { DataPage } from '../features/accounting/DataPage';
 import { AboutPage, WhatsNewDialog } from '../features/about/AboutPage';
+import { OperationsPage } from '../features/operations/OperationsPage';
 import { releases, currentVersion } from './releaseNotes';
 import {
   LayoutDashboard, Database, GitMerge, AlertCircle,
@@ -104,6 +105,7 @@ function Nav() {
           <NavLink to="/reconciliation" className={navCls}><GitMerge size={16} />{t('nav.recon')}</NavLink>
           <NavLink to="/discrepancies" className={navCls}><AlertCircle size={16} />{t('nav.discrepancies')}</NavLink>
           <div className="pt-3 pb-1 px-3 text-xs text-gray-400">{t('nav.bookkeeping')}</div>
+          <NavLink to="/operations" className={navCls}><Scale size={16} />财务工作台</NavLink>
           <NavLink to="/vouchers" className={navCls}><BookOpen size={16} />{t('nav.vouchers')}</NavLink>
           <NavLink to="/ledger" className={navCls}><Scale size={16} />{t('nav.ledger')}</NavLink>
           <NavLink to="/reports" className={navCls}><FileText size={16} />{t('nav.reports')}</NavLink>
@@ -145,6 +147,7 @@ function Nav() {
           <Route path="/reconciliation/*" element={<ReconciliationPage />} />
           <Route path="/discrepancies" element={<DiscrepanciesPage />} />
           <Route path="/vouchers" element={<VouchersPage />} />
+          <Route path="/operations" element={<OperationsPage />} />
           <Route path="/ledger" element={<LedgerPage />} />
           <Route path="/reports" element={<ReportsPage />} />
           <Route path="/tax" element={<TaxPage />} />

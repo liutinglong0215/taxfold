@@ -329,6 +329,7 @@ function GenerateVouchersModal({ wsId, jobId, onClose, onDone, onError }: {
   const { t, tf } = useI18n();
   const { data: accounts } = useQuery({ queryKey: ['accounts', wsId], queryFn: () => accounting.listAccounts(wsId) });
   const [debit, setDebit] = useState('1002');
+  const [bankSide,setBankSide]=useState('B');
   const [credit, setCredit] = useState('1122');
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
@@ -343,9 +344,9 @@ function GenerateVouchersModal({ wsId, jobId, onClose, onDone, onError }: {
     setBusy(true);
     try {
       const r = await reconciliation.generateVouchers(wsId, jobId, {
-        debit_account_code: debit, credit_account_code: credit, from_date: from || undefined, to_date: to || undefined,
+        debit_account_code: debit, credit_account_code: credit, from_date: from || undefined, to_date: to || undefined,bank_side:bankSide,
       });
-      onDone(tf('recon.tvDone', { created: r.created, skipped: r.skipped }));
+      onDone(tf('recon.tvDone', { created: r.created, skipped: r.skipped })+(r.details?.length?'：'+r.details.map(d=>d.reason).slice(0,5).join('；'):''));
     } catch (e) { onError(errorMessage(e, 'Generate failed')); }
     finally { setBusy(false); }
   };
@@ -353,6 +354,8 @@ function GenerateVouchersModal({ wsId, jobId, onClose, onDone, onError }: {
     <Modal title={t('recon.tvTitle')} onClose={onClose}>
       <p className="text-xs text-gray-500 mb-3">{t('recon.tvHint')}</p>
       <div className="space-y-3">
+        <label className="block text-xs text-gray-500">资金流水所在表<select className={INPUT} value={bankSide} onChange={e=>setBankSide(e.target.value)}><option value="B">B 表（默认）</option><option value="A">A 表</option></select></label>
+        <p className="text-xs text-gray-500">按资金流水日期记账。容差差额、多日组合和外币需先复核处理，跳过原因会显示在操作结果中。</p>
         <div><label className="block text-xs text-gray-500 mb-1">{t('recon.tvDebit')}</label>{pick(debit, setDebit)}</div>
         <div><label className="block text-xs text-gray-500 mb-1">{t('recon.tvCredit')}</label>{pick(credit, setCredit)}</div>
         <div className="grid grid-cols-2 gap-2">

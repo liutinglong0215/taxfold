@@ -116,9 +116,9 @@ export const datasets = {
     if (!res.ok) { const b = await res.json(); throw new Error(b.error || 'Upload failed'); }
     return res.json();
   },
-  importRows: (wsId: string, dsId: string, mapping: Record<string, string>) =>
+  importRows: (wsId: string, dsId: string, mapping: Record<string, string>, options: Record<string, unknown> = {}) =>
     request<{ id: string; status: string }>(`/workspaces/${wsId}/datasets/${dsId}/import`, {
-      method: 'POST', body: JSON.stringify({ mapping }),
+      method: 'POST', body: JSON.stringify({ mapping, options }),
     }),
   preview: (wsId: string, dsId: string, page = 1) =>
     request<{ total: number; columns?: string[]; rows: { row_number: number; data: Record<string, unknown> }[] }>(
@@ -143,8 +143,8 @@ export const reconciliation = {
     request<ReconJob>(`/workspaces/${wsId}/reconciliation/jobs/${jobId}/run`, { method: 'POST' }),
   duplicate: (wsId: string, jobId: string, body?: Record<string, unknown>) =>
     request<ReconJob>(`/workspaces/${wsId}/reconciliation/jobs/${jobId}/duplicate`, { method: 'POST', body: JSON.stringify(body || {}) }),
-  generateVouchers: (wsId: string, jobId: string, body: { debit_account_code: string; credit_account_code: string; from_date?: string; to_date?: string }) =>
-    request<{ created: number; skipped: number }>(`/workspaces/${wsId}/reconciliation/jobs/${jobId}/vouchers`, {
+  generateVouchers: (wsId: string, jobId: string, body: { debit_account_code: string; credit_account_code: string; from_date?: string; to_date?: string; bank_side?: string }) =>
+    request<{ created: number; skipped: number; details?: {result_id:string;reason:string}[] }>(`/workspaces/${wsId}/reconciliation/jobs/${jobId}/vouchers`, {
       method: 'POST', body: JSON.stringify(body),
     }),
   results: (wsId: string, jobId: string, page = 1, category?: string) =>
@@ -198,9 +198,10 @@ export type Account = {
 };
 export type VoucherLine = {
   id: string; line_no: number; account_id: string; account_code: string; account_name: string;
-  summary: string; debit: string; credit: string; auxiliary?: string | null;
+  summary: string; debit: string; credit: string; auxiliary?: string | null; project?: string | null; department?: string | null;
 };
 export type Voucher = {
+  status?: string;
   id: string; voucher_no: string; voucher_date: string; summary: string; lines: VoucherLine[];
   source_type?: string; reversal_of_id?: string | null;
 };
@@ -220,7 +221,7 @@ export const accounting = {
   createAccount: (wsId: string, body: { code: string; name: string; category: string }) =>
     request<Account>(`${acc(wsId)}/accounts`, { method: 'POST', body: JSON.stringify(body) }),
 
-  listVouchers: (wsId: string, params: { start?: string; end?: string; page?: number }) =>
+  listVouchers: (wsId: string, params: { start?: string; end?: string; page?: number; page_size?: number }) =>
     request<{ items: Voucher[]; total: number; pages: number }>(`${acc(wsId)}/vouchers?${qs(params)}`),
   createVoucher: (wsId: string, body: unknown) =>
     request<Voucher>(`${acc(wsId)}/vouchers`, { method: 'POST', body: JSON.stringify(body) }),
@@ -232,7 +233,7 @@ export const accounting = {
   importVouchers: async (wsId: string, file: File) => {
     const form = new FormData();
     form.append('file', file);
-    const res = await fetch(`${API_BASE}${acc(wsId)}/vouchers/import`, {
+    const res = await fetch(`${API_BASE}${acc(wsId)}/vouchers/import?status=draft`, {
       method: 'POST', headers: { Authorization: `Bearer ${getToken()}` }, body: form,
     });
     const body = await res.json();

@@ -1,0 +1,36 @@
+{
+  "version": "1.2.0-beta",
+  "data": "synthetic only",
+  "images": [
+    {
+      "file": "docs/screenshots/1.2.0-beta/parties-1024.png",
+      "source_state": "1024-operations-parties",
+      "sha256": "0065113203af332ea59f71e5bf97eb30faee0228f8ca452d398929e97a9b0054"
+    },
+    {
+      "file": "docs/screenshots/1.2.0-beta/comparison.png",
+      "source_state": "1440-operations-analysis",
+      "sha256": "b84fbfd12f00d25a1720a241249f16f66b36bd153babd21b898916e98f49e47d"
+    },
+    {
+      "file": "docs/screenshots/1.2.0-beta/fee-preview.png",
+      "source_state": "operations-fee-preview",
+      "sha256": "5b7e831a16c4e2cdb5a1aa7ea39051a7816dec979cc79c91d94ae7034dd6a91d"
+    },
+    {
+      "file": "docs/screenshots/1.2.0-beta/document-review.png",
+      "source_state": "operations-document-review",
+      "sha256": "e0cdbd22801a85522f4f06dbe69a715d2fec96eea87fb14eca791df999b0f22a"
+    },
+    {
+      "file": "docs/screenshots/1.2.0-beta/import-preflight.png",
+      "source_state": "operations-import-preflight",
+      "sha256": "6cd703275fb5f73367896664ccd0fef062dd2dd72c822054835fc084c4155b30"
+    },
+    {
+      "file": "docs/screenshots/1.2.0-beta/disposal-preview.png",
+      "source_state": "operations-disposal-preview",
+      "sha256": "cc04edb7f5d0e8518fc388efaaef4042cb75fe0493d7a981ccce4cde08dc8426"
+    }
+  ]
+}

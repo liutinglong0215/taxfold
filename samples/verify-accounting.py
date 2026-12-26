@@ -186,10 +186,10 @@ async def test_income_tax_brackets_against_explicit_threshold_oracle(auth_client
     assert response.status_code == 201, response.text
     assert response.json()['result']['tax'] == expected
 
-async def run(base):
+async def run(base,expected_version='1.1.0'):
     c = Client(base)
     health = (await c.get('/health')).json()
-    assert health['version'] == '1.1.0'
+    assert health['version'] == expected_version
     auth = await c.post('/api/v1/auth/register', json={'email':'oracle@example.com','display_name':'Synthetic independent oracle','password':'SyntheticOracleOnly123!'})
     assert auth.status_code == 201, auth.text
     token = auth.json()['access_token']
@@ -220,6 +220,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--backend',type=Path,required=True)
     parser.add_argument('--output',type=Path,required=True)
+    parser.add_argument('--version',default='1.1.0')
     args = parser.parse_args()
     binary = args.backend.resolve()
     assert binary.is_file()
@@ -240,7 +241,7 @@ def main():
                     except OSError: pass
                     time.sleep(0.2)
                 else: raise TimeoutError('Backend startup timed out')
-                result=asyncio.run(run(client.base))
+                result=asyncio.run(run(client.base,args.version))
             finally:
                 if process.poll() is None:
                     if os.name=='nt': subprocess.run(['taskkill','/PID',str(process.pid),'/T','/F'],capture_output=True)
