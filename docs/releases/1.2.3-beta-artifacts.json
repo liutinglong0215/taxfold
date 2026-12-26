@@ -1,6 +1,6 @@
 {
   "version": "1.2.3-beta",
-  "status": "local candidate; not published to Releases",
+  "status": "published GitHub prerelease; full uploaded digests verified",
   "platform": "Windows x64",
   "file": "Taxfold-Setup-1.2.3-beta.exe",
   "bytes": 214372293,
@@ -50,5 +50,7 @@
       "bytes": 95,
       "sha256": "4ddff9ac7acc459c00435f2436f2f570338d37103426e28971be933118b3f5d4"
     }
-  ]
+  ],
+  "release_url": "https://github.com/liutinglong0215/taxfold/releases/tag/v1.2.3-beta",
+  "source_commit": "07d50d8bd26916f889af9821bb1e5327c4a1bc65"
 }
