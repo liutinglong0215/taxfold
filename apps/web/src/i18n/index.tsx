@@ -9,6 +9,7 @@ const PREVIOUS_STORAGE_KEYS = ['recondesk_lang'];
 // [中文, English]
 const dict = {
   'readonly.title': ["历史资料只读模式", "Historical data: read-only"],
+  'auth.sessionExpired': ['登录已过期，请重新登录。已保存的账套数据不受影响。','Your session has expired. Please sign in again. Your saved accounting data is unchanged.'],
   'readonly.message': ["当前为只读模式，可查看与导出历史资料；新增、修改和重新计算需有效授权。", "Read-only mode: view and export historical data. Adding, editing and recalculating require an active license."],
   'readonly.renew': ["激活或续期", "Activate or renew"],
   'start.title': ["开始使用", "Get started"],

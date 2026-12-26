@@ -1,3 +1,4 @@
+import { sessionFetch } from './session';
 const base =
   import.meta.env.VITE_API_URL ||
   (import.meta.env.DEV ? "http://localhost:8000/api/v1" : "/api/v1");
@@ -9,7 +10,7 @@ export async function operation<T = any>(
 ): Promise<T> {
   const token = localStorage.getItem("dl_token");
   const form = data instanceof FormData;
-  const response = await fetch(`${base}/workspaces/${ws}/operations${route}`, {
+  const response = await sessionFetch(`${base}/workspaces/${ws}/operations${route}`, {
     method: method || (data === undefined ? "GET" : "POST"),
     headers: {
       ...(form ? {} : { "Content-Type": "application/json" }),
@@ -33,7 +34,7 @@ export async function operationFile(
   ws: string,
   route: string,
 ): Promise<string> {
-  const response = await fetch(`${base}/workspaces/${ws}/operations${route}`, {
+  const response = await sessionFetch(`${base}/workspaces/${ws}/operations${route}`, {
     headers: { Authorization: `Bearer ${localStorage.getItem("dl_token")}` },
   });
   if (!response.ok) throw new Error("无法读取文件");

@@ -1,0 +1,67 @@
+{
+  "version": "1.2.0-beta",
+  "url": "https://github.com/liutinglong0215/taxfold/releases/tag/v1.2.0-beta",
+  "release_id": 498242201,
+  "commit": "439e15108efbdafdefd2a22a016eb1bc759d6b09",
+  "published": true,
+  "prerelease": true,
+  "latest_stable": "v1.1.0",
+  "assets": [
+    {
+      "name": "beta.yml",
+      "url": "https://github.com/liutinglong0215/taxfold/releases/download/v1.2.0-beta/beta.yml",
+      "size": 358,
+      "sha256": "b66e96f5e5826496a257c1bde829dbdeac14aee8ecb443ad8ed9544397ea16cf",
+      "id": 945560325
+    },
+    {
+      "name": "Taxfold-Setup-1.2.0-beta.exe",
+      "url": "https://github.com/liutinglong0215/taxfold/releases/download/v1.2.0-beta/Taxfold-Setup-1.2.0-beta.exe",
+      "size": 211011294,
+      "sha256": "eb74e75a37a976aee22ec143111c2788d97d8ead7410b548aa66e2afb87f7ba3",
+      "id": 945560590
+    },
+    {
+      "name": "Taxfold-Setup-1.2.0-beta.exe.blockmap",
+      "url": "https://github.com/liutinglong0215/taxfold/releases/download/v1.2.0-beta/Taxfold-Setup-1.2.0-beta.exe.blockmap",
+      "size": 219868,
+      "sha256": "312ad731616335afb288b81428fcd64b3ff805ccfe40d225dfd18aa9b7866c63",
+      "id": 945600710
+    },
+    {
+      "name": "Taxfold-Setup-1.2.0-beta.exe.sha256",
+      "url": "https://github.com/liutinglong0215/taxfold/releases/download/v1.2.0-beta/Taxfold-Setup-1.2.0-beta.exe.sha256",
+      "size": 95,
+      "sha256": "26034ff80408adcd0e5ffe6a6f4bfda74137249b988aba168d7de258ff88319f",
+      "id": 945600987
+    }
+  ],
+  "public_download_hashes_verified": true,
+  "download_checks": [
+    {
+      "name": "beta.yml",
+      "bytes": 358,
+      "sha256": "b66e96f5e5826496a257c1bde829dbdeac14aee8ecb443ad8ed9544397ea16cf",
+      "download_verified": true
+    },
+    {
+      "name": "Taxfold-Setup-1.2.0-beta.exe",
+      "bytes": 211011294,
+      "sha256": "eb74e75a37a976aee22ec143111c2788d97d8ead7410b548aa66e2afb87f7ba3",
+      "download_verified": true,
+      "method": "complete official GitHub asset download with validated byte ranges"
+    },
+    {
+      "name": "Taxfold-Setup-1.2.0-beta.exe.blockmap",
+      "bytes": 219868,
+      "sha256": "312ad731616335afb288b81428fcd64b3ff805ccfe40d225dfd18aa9b7866c63",
+      "download_verified": true
+    },
+    {
+      "name": "Taxfold-Setup-1.2.0-beta.exe.sha256",
+      "bytes": 95,
+      "sha256": "26034ff80408adcd0e5ffe6a6f4bfda74137249b988aba168d7de258ff88319f",
+      "download_verified": true
+    }
+  ]
+}

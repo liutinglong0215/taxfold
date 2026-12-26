@@ -4,6 +4,7 @@ import { useAuth } from '../../app/AuthContext';
 import { useI18n } from '../../i18n';
 import { LangSwitch } from '../../app/LangSwitch';
 import { loadRememberedEmail, loadRememberedPassword, saveRemembered } from './remember';
+import { SESSION_NOTICE_KEY } from '../../lib/session';
 
 const CHECKBOX = 'w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500';
 
@@ -17,6 +18,7 @@ export function LoginPage() {
   const [rememberPassword, setRememberPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [expired] = useState(() => sessionStorage.getItem(SESSION_NOTICE_KEY)==='expired');
 
   useEffect(() => {
     loadRememberedPassword().then(saved => {
@@ -51,6 +53,7 @@ export function LoginPage() {
         </div>
         <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 shadow-sm">
           <h1 className="text-lg font-semibold mb-4">{t('auth.login')}</h1>
+          {expired&&<p role="status" className="mb-4 p-3 bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-200 text-sm rounded-lg">{t('auth.sessionExpired')}</p>}
           {error && <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 text-sm rounded-lg">{error}</div>}
           <form onSubmit={submit} className="space-y-4">
             <div>

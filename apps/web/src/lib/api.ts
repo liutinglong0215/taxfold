@@ -1,21 +1,10 @@
 // API client — all requests go through here
+import { sessionFetch, getToken } from './session';
+export { setToken, clearToken } from './session';
 // Packaged/production pages are served by the API, whose desktop port can vary.
 // Only the Vite development server needs a separate backend origin.
 const API_BASE = import.meta.env.VITE_API_URL
   || (import.meta.env.DEV ? 'http://localhost:8000/api/v1' : '/api/v1');
-
-function getToken(): string | null {
-  return localStorage.getItem('dl_token');
-}
-
-export function setToken(token: string): void {
-  localStorage.setItem('dl_token', token);
-}
-
-export function clearToken(): void {
-  localStorage.removeItem('dl_token');
-  localStorage.removeItem('dl_workspace');
-}
 
 export class ApiError extends Error {
   code?: string;
@@ -29,14 +18,14 @@ export const isLicenseError = (e: unknown) => e instanceof ApiError && !!e.code?
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = getToken();
-  const res = await fetch(`${API_BASE}${path}`, {
+  const res = await sessionFetch(`${API_BASE}${path}`, {
     ...options,
     headers: {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options.headers,
     },
-  });
+  }, !['/auth/login','/auth/register','/auth/password/lookup','/auth/password/reset'].includes(path));
 
   if (!res.ok) {
     let msg = `HTTP ${res.status}`;
@@ -108,7 +97,7 @@ export const datasets = {
     const form = new FormData();
     form.append('file', file);
     form.append('encoding', encoding);
-    const res = await fetch(`${API_BASE}/workspaces/${wsId}/datasets/${dsId}/upload`, {
+    const res = await sessionFetch(`${API_BASE}/workspaces/${wsId}/datasets/${dsId}/upload`, {
       method: 'POST',
       headers: token ? { Authorization: `Bearer ${token}` } : {},
       body: form,
@@ -152,7 +141,7 @@ export const reconciliation = {
       `/workspaces/${wsId}/reconciliation/jobs/${jobId}/results?page=${page}${category ? `&category=${category}` : ''}`
     ),
   export: async (wsId: string, jobId: string, format = 'xlsx', filter?: string, name = 'reconciliation') => {
-    const res = await fetch(`${API_BASE}/workspaces/${wsId}/reconciliation/jobs/${jobId}/export?format=${format}${filter ? `&filter=${filter}` : ''}`, {
+    const res = await sessionFetch(`${API_BASE}/workspaces/${wsId}/reconciliation/jobs/${jobId}/export?format=${format}${filter ? `&filter=${filter}` : ''}`, {
       headers: { Authorization: `Bearer ${getToken()}` },
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -233,7 +222,7 @@ export const accounting = {
   importVouchers: async (wsId: string, file: File) => {
     const form = new FormData();
     form.append('file', file);
-    const res = await fetch(`${API_BASE}${acc(wsId)}/vouchers/import?status=draft`, {
+    const res = await sessionFetch(`${API_BASE}${acc(wsId)}/vouchers/import?status=draft`, {
       method: 'POST', headers: { Authorization: `Bearer ${getToken()}` }, body: form,
     });
     const body = await res.json();
@@ -283,7 +272,7 @@ export const accounting = {
     tax_increase?: string; tax_decrease?: string; loss_carryforward?: string; prepaid_tax?: string }) =>
     request<any>(`${acc(wsId)}/tax-calculations`, { method: 'POST', body: JSON.stringify(body) }),
   exportCalculation: async (wsId: string, id: string, templateId?: string) => {
-    const res = await fetch(`${API_BASE}${acc(wsId)}/tax-calculations/${id}/export${templateId ? `?template_id=${templateId}` : ''}`, {
+    const res = await sessionFetch(`${API_BASE}${acc(wsId)}/tax-calculations/${id}/export${templateId ? `?template_id=${templateId}` : ''}`, {
       headers: { Authorization: `Bearer ${getToken()}` },
     });
     if (!res.ok) {
@@ -298,7 +287,7 @@ export const accounting = {
 export type ExportTemplate = { id: string; name: string; filename: string; placeholders: string[]; created_at: string };
 
 async function downloadXlsx(path: string): Promise<Blob> {
-  const res = await fetch(`${API_BASE}${path}`, { headers: { Authorization: `Bearer ${getToken()}` } });
+  const res = await sessionFetch(`${API_BASE}${path}`, { headers: { Authorization: `Bearer ${getToken()}` } });
   if (!res.ok) {
     let message = `HTTP ${res.status}`;
     try { message = (await res.json()).error || message; } catch {}
@@ -316,7 +305,7 @@ export const exportTemplates = {
     const form = new FormData();
     form.append('name', name);
     form.append('file', file);
-    const res = await fetch(`${API_BASE}${acc(wsId)}/export-templates`, {
+    const res = await sessionFetch(`${API_BASE}${acc(wsId)}/export-templates`, {
       method: 'POST', headers: { Authorization: `Bearer ${getToken()}` }, body: form,
     });
     const body = await res.json();
@@ -331,7 +320,7 @@ export const maintenance = {
   storage: (wsId: string) => request<any>(`/workspaces/${wsId}/storage`),
   cleanUploads: (wsId: string) => request<{ removed: number }>(`/workspaces/${wsId}/storage/upload-files`, { method: 'DELETE' }),
   backup: async (wsId: string) => {
-    const res = await fetch(`${API_BASE}/workspaces/${wsId}/backup`, { headers: { Authorization: `Bearer ${getToken()}` } });
+    const res = await sessionFetch(`${API_BASE}/workspaces/${wsId}/backup`, { headers: { Authorization: `Bearer ${getToken()}` } });
     if (!res.ok) { let m = `HTTP ${res.status}`; try { m = (await res.json()).error || m; } catch {} throw new Error(m); }
     return res.blob();
   },
@@ -339,7 +328,7 @@ export const maintenance = {
   restore: async (wsId: string, file: File) => {
     const form = new FormData();
     form.append('file', file);
-    const res = await fetch(`${API_BASE}/workspaces/${wsId}/backup/restore`, {
+    const res = await sessionFetch(`${API_BASE}/workspaces/${wsId}/backup/restore`, {
       method: 'POST', headers: { Authorization: `Bearer ${getToken()}` }, body: form,
     });
     const body = await res.json();

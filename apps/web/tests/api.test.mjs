@@ -1,23 +1,11 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { test } from 'node:test';
-import vm from 'node:vm';
-import ts from 'typescript';
-
-const source = readFileSync(new URL('../src/lib/api.ts', import.meta.url), 'utf8');
-const { outputText } = ts.transpileModule(source.replaceAll('import.meta.env', '__vite_env__'), {
-  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 },
-});
+import { harness } from './session-harness.mjs';
 
 function loadApi(env, fetch) {
-  const exports = {};
-  vm.runInNewContext(outputText, {
-    exports, __vite_env__: env, fetch,
-    localStorage: { getItem: () => null },
-  });
-  return exports;
+  return harness({fetch}).load('lib/api.ts',env);
 }
 
 for (const { name, env, expected } of [

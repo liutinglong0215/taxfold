@@ -119,6 +119,7 @@ export function WhatsNewDialog({ release, onClose }: { release: Release; onClose
 function UpdateCard() {
   const { t, tf } = useI18n();
   const [checking, setChecking] = useState(false);
+  const [checkError,setCheckError] = useState('');
   const [beta, setBeta] = useState(betaUpdatesEnabled);
   const [progress, setProgress] = useState<{ percent: number; ready?: boolean; error?: string } | null>(null);
   const inFlight = useRef(false);
@@ -128,17 +129,17 @@ function UpdateCard() {
     | { downloadAndInstall: (beta: boolean) => Promise<{ started: boolean; error?: string }>; onProgress: (cb: (e: any) => void) => () => void }
     | undefined;
   const qc = useQueryClient();
-  const { data } = useQuery({
+  const { data, error:queryError } = useQuery({
     queryKey: ['update-check'], queryFn: () => updateApi.check(false, beta), retry: false, refetchOnWindowFocus: false,
     staleTime: 6 * 60 * 60 * 1000, refetchInterval: 6 * 60 * 60 * 1000,
   });
   const checkNow = async () => {
-    setChecking(true);
-    try { qc.setQueryData(['update-check'], await updateApi.check(true, beta)); } catch {} finally { setChecking(false); }
+    setChecking(true);setCheckError('');
+    try { qc.setQueryData(['update-check'], await updateApi.check(true, beta)); } catch(e) {setCheckError(errorMessage(e,t('upd.failed')));} finally { setChecking(false); }
   };
   const toggleBeta = async (checked: boolean) => {
-    setBeta(checked); setBetaUpdatesEnabled(checked); setChecking(true);
-    try { qc.setQueryData(['update-check'], await updateApi.check(true, checked)); } catch {} finally { setChecking(false); }
+    setBeta(checked); setBetaUpdatesEnabled(checked); setChecking(true);setCheckError('');
+    try { qc.setQueryData(['update-check'], await updateApi.check(true, checked)); } catch(e) {setCheckError(errorMessage(e,t('upd.failed')));} finally { setChecking(false); }
   };
   const install = async () => {
     if (!data?.has_update || inFlight.current) return;
@@ -175,6 +176,7 @@ function UpdateCard() {
         </button>
       </div>
       <p className="text-xs text-gray-500 mt-1 mb-3">{t('upd.autoHint')}</p>
+      {(checkError||queryError)&&<p role="alert" className="text-sm text-red-600 mb-2">{checkError||errorMessage(queryError,t('upd.failed'))}</p>}
       <label className='flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300 mb-3'><input type='checkbox' checked={beta} onChange={e => toggleBeta(e.target.checked)} /><span>{t('upd.beta')}</span></label>
       {data && !data.ok && <p className="text-sm text-red-600 mb-2">{t('upd.failed')}</p>}
       {data?.ok && (

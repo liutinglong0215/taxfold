@@ -7,6 +7,15 @@ export function isBetaVersion(version: string): boolean {
 
 export const releases: Release[] = [
   {
+    version: '1.2.1-beta', date: '2026-12-26', beta: true,
+    changes: [
+      {zh:'修复登录到期后页面仍保留登录状态的问题：自动返回登录页并显示重新登录提示',en:'Expired sessions now return to sign-in automatically with a clear message'},
+      {zh:'统一处理接口401，覆盖检查更新、上传、导出、备份、原件和PDF请求',en:'Unified 401 handling for update checks, uploads, exports, backups, originals and PDFs'},
+      {zh:'修复检查更新失败无反馈；网络异常显示错误并允许重试',en:'Update-check failures now show an error and allow retry'},
+      {zh:'退出时清理当前会话查询缓存，避免旧请求干扰重新登录；保留已保存账套与记住账号设置',en:'Clear session query cache and ignore stale requests while keeping saved accounting data and remembered sign-in preferences'},
+    ],
+  },
+  {
     version: '1.2.0-beta', date: '2026-12-26', beta: true,
     changes: [
       {zh:'新增财务工作台：资金余额核对、未达项说明、客户供应商、部分核销、退款及账龄',en:'New finance workspace with balance reconciliation, parties, allocations, refunds and aging'},

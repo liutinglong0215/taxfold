@@ -15,7 +15,9 @@
   "source_scope": "MIT frontend and desktop shell; proprietary compiled backend",
   "released_versions": [
     "1.0.0",
-    "1.1.0"
+    "1.1.0",
+    "1.2.0-beta",
+    "1.2.1-beta"
   ],
   "capabilities": [
     {
@@ -58,6 +60,60 @@
       "source": "apps/web/src/features/accounting/MonthEndReview.tsx",
       "evidence": "docs/verification/README.md",
       "version": "1.1.0"
+    },
+    {
+      "name": "来源模板、导入预检及资金事件跨任务防重",
+      "version": "1.2.0-beta",
+      "status": "released_prerelease",
+      "evidence": "docs/verification/1.2.0-beta.md"
+    },
+    {
+      "name": "资金余额核对、未达项与核对历史",
+      "version": "1.2.0-beta",
+      "status": "released_prerelease",
+      "evidence": "docs/verification/1.2.0-beta.md"
+    },
+    {
+      "name": "客户供应商、部分核销、退款与手续费业务及历史账龄",
+      "version": "1.2.0-beta",
+      "status": "released_prerelease",
+      "evidence": "docs/verification/1.2.0-beta.md"
+    },
+    {
+      "name": "原件归档、XML/OFD/PDF提取及本地图片OCR、人工复核",
+      "version": "1.2.0-beta",
+      "status": "released_prerelease",
+      "evidence": "docs/verification/1.2.0-beta.md"
+    },
+    {
+      "name": "草稿记账、复制、修改记录、周期草稿和分类建议",
+      "version": "1.2.0-beta",
+      "status": "released_prerelease",
+      "evidence": "docs/verification/1.2.0-beta.md"
+    },
+    {
+      "name": "期间对比、试算平衡、项目部门利润与PDF",
+      "version": "1.2.0-beta",
+      "status": "released_prerelease",
+      "evidence": "docs/verification/1.2.0-beta.md"
+    },
+    {
+      "name": "自动备份、恢复演练、升级前快照及月末复核记录",
+      "version": "1.2.0-beta",
+      "status": "released_prerelease",
+      "evidence": "docs/verification/1.2.0-beta.md"
+    },
+    {
+      "name": "资产处置预览、凭证与折旧停止",
+      "version": "1.2.0-beta",
+      "status": "released_prerelease",
+      "evidence": "docs/verification/1.2.0-beta.md"
+    },
+    {
+      "name": "登录到期自动退出、统一401及更新错误反馈",
+      "version": "1.2.1-beta",
+      "status": "released_prerelease",
+      "evidence": "docs/verification/1.2.1-beta.md"
     }
   ],
   "boundaries": [
@@ -69,56 +125,5 @@
     "单项及汇总金额绝对值须小于1万亿元；组合匹配有搜索上限，多解保留人工复核"
   ],
   "latest_stable": "1.1.0",
-  "development_version": "1.2.0-beta",
-  "development_status": "local candidate; not published to Releases",
-  "candidate_capabilities": [
-    {
-      "name": "来源模板、导入预检及资金事件跨任务防重",
-      "version": "1.2.0-beta",
-      "status": "implemented_local_candidate",
-      "evidence": "docs/verification/1.2.0-beta.md"
-    },
-    {
-      "name": "资金余额核对、未达项与核对历史",
-      "version": "1.2.0-beta",
-      "status": "implemented_local_candidate",
-      "evidence": "docs/verification/1.2.0-beta.md"
-    },
-    {
-      "name": "客户供应商、部分核销、退款与手续费业务及历史账龄",
-      "version": "1.2.0-beta",
-      "status": "implemented_local_candidate",
-      "evidence": "docs/verification/1.2.0-beta.md"
-    },
-    {
-      "name": "原件归档、XML/OFD/PDF提取及本地图片OCR、人工复核",
-      "version": "1.2.0-beta",
-      "status": "implemented_local_candidate",
-      "evidence": "docs/verification/1.2.0-beta.md"
-    },
-    {
-      "name": "草稿记账、复制、修改记录、周期草稿和分类建议",
-      "version": "1.2.0-beta",
-      "status": "implemented_local_candidate",
-      "evidence": "docs/verification/1.2.0-beta.md"
-    },
-    {
-      "name": "期间对比、试算平衡、项目部门利润与PDF",
-      "version": "1.2.0-beta",
-      "status": "implemented_local_candidate",
-      "evidence": "docs/verification/1.2.0-beta.md"
-    },
-    {
-      "name": "自动备份、恢复演练、升级前快照及月末复核记录",
-      "version": "1.2.0-beta",
-      "status": "implemented_local_candidate",
-      "evidence": "docs/verification/1.2.0-beta.md"
-    },
-    {
-      "name": "资产处置预览、凭证与折旧停止",
-      "version": "1.2.0-beta",
-      "status": "implemented_local_candidate",
-      "evidence": "docs/verification/1.2.0-beta.md"
-    }
-  ]
+  "latest_prerelease": "1.2.1-beta"
 }

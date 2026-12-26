@@ -1,0 +1,752 @@
+{
+  "version": "1.2.1-beta",
+  "backend_sha256": "e1e224514ef6b75a3a91a97b4e621f1fe4c2dc8a20a21e9614e1bb08d4db1e10",
+  "target": "real packaged application with isolated user profile",
+  "data": "synthetic only",
+  "passed": 31,
+  "checks": [
+    "actual packaged application starts its own 1.2.1-beta backend",
+    "all 13 main pages have no document overflow at viewport 1024x768",
+    "all 13 main pages have no document overflow at viewport 1280x800",
+    "all 13 main pages have no document overflow at viewport 1440x1000",
+    "month-end review shows automated checks and manual confirmations",
+    "settlement scenario applies a three-day window and provides sample downloads",
+    "modal keyboard focus stays inside the active dialog",
+    "report amount opens voucher sources without stacked dialogs",
+    "Escape returns from sources then closes trace",
+    "three-decimal voucher input is blocked with a clear reason",
+    "reversed report date range produces a readable validation message",
+    "reversed ledger date range produces a readable validation message",
+    "UI reviews and posts a draft; income changes from 0.00 to 100.00",
+    "UI registers an open item, previews 97.00 + 3.00 = 100.00 and blocks changed inputs until reviewed",
+    "UI reverses fee settlement with a reason and restores bank and receivable balances",
+    "UI completes zero-difference bank review against both original and reversal entries",
+    "UI creates a monthly draft template and a repeated click reuses the same voucher",
+    "UI uploads XML, reviews fields, creates a non-posted expense draft and opens original safely in-app",
+    "packaged backend runs local image OCR from bundled models without creating vouchers",
+    "UI opens the generated financial PDF inside the application",
+    "UI makes a verified full backup and rehearses restore without retaining another workspace",
+    "UI import previews one reliable duplicate and one invalid amount, then confirms exactly one saved row",
+    "UI previews asset disposal: 100.00 cost + 2.00 charges - 70.00 proceeds = 32.00 loss, then retires the asset",
+    "idle session expires and returns to sign-in with an explanation, without a request",
+    "checking updates with a server-rejected session signs out instead of silently doing nothing",
+    "real email/password sign-in works after expiry and clears the expiry notice",
+    "update-check network failure shows a visible error and keeps a valid login",
+    "sign-in restoration works after expiry and saved vouchers remain unchanged",
+    "theme and language survive a reload",
+    "build version and update-channel preference match the packaged version",
+    "no uncaught JavaScript exceptions during UI acceptance"
+  ],
+  "screenshots": [
+    {
+      "label": "1024-dashboard",
+      "heading": "总览",
+      "viewport": [
+        1024,
+        768
+      ],
+      "width": 1024,
+      "dialogs": 0
+    },
+    {
+      "label": "1024-datasets",
+      "heading": "数据集",
+      "viewport": [
+        1024,
+        768
+      ],
+      "width": 1024,
+      "dialogs": 0
+    },
+    {
+      "label": "1024-reconciliation",
+      "heading": "对账任务",
+      "viewport": [
+        1024,
+        768
+      ],
+      "width": 1024,
+      "dialogs": 0
+    },
+    {
+      "label": "1024-discrepancies",
+      "heading": "差异审查",
+      "viewport": [
+        1024,
+        768
+      ],
+      "width": 1024,
+      "dialogs": 0
+    },
+    {
+      "label": "1024-vouchers",
+      "heading": "记账凭证",
+      "viewport": [
+        1024,
+        768
+      ],
+      "width": 1024,
+      "dialogs": 0
+    },
+    {
+      "label": "1024-ledger",
+      "heading": "账簿与科目",
+      "viewport": [
+        1024,
+        768
+      ],
+      "width": 1024,
+      "dialogs": 0
+    },
+    {
+      "label": "1024-reports",
+      "heading": "财务报表",
+      "viewport": [
+        1024,
+        768
+      ],
+      "width": 1024,
+      "dialogs": 0
+    },
+    {
+      "label": "1024-tax",
+      "heading": "税费测算",
+      "viewport": [
+        1024,
+        768
+      ],
+      "width": 1024,
+      "dialogs": 0
+    },
+    {
+      "label": "1024-assets",
+      "heading": "固定资产",
+      "viewport": [
+        1024,
+        768
+      ],
+      "width": 1024,
+      "dialogs": 0
+    },
+    {
+      "label": "1024-invoices",
+      "heading": "发票台账",
+      "viewport": [
+        1024,
+        768
+      ],
+      "width": 1024,
+      "dialogs": 0
+    },
+    {
+      "label": "1024-data",
+      "heading": "数据管理",
+      "viewport": [
+        1024,
+        768
+      ],
+      "width": 1024,
+      "dialogs": 0
+    },
+    {
+      "label": "1024-start",
+      "heading": "开始使用",
+      "viewport": [
+        1024,
+        768
+      ],
+      "width": 1024,
+      "dialogs": 0
+    },
+    {
+      "label": "1024-about",
+      "heading": "关于 Taxfold",
+      "viewport": [
+        1024,
+        768
+      ],
+      "width": 1024,
+      "dialogs": 0
+    },
+    {
+      "label": "1024-operations-bank",
+      "heading": "财务工作台",
+      "viewport": [
+        1024,
+        768
+      ],
+      "width": 1024,
+      "dialogs": 0
+    },
+    {
+      "label": "1024-operations-parties",
+      "heading": "财务工作台",
+      "viewport": [
+        1024,
+        768
+      ],
+      "width": 1024,
+      "dialogs": 0
+    },
+    {
+      "label": "1024-operations-documents",
+      "heading": "财务工作台",
+      "viewport": [
+        1024,
+        768
+      ],
+      "width": 1024,
+      "dialogs": 0
+    },
+    {
+      "label": "1024-operations-templates",
+      "heading": "财务工作台",
+      "viewport": [
+        1024,
+        768
+      ],
+      "width": 1024,
+      "dialogs": 0
+    },
+    {
+      "label": "1024-operations-analysis",
+      "heading": "财务工作台",
+      "viewport": [
+        1024,
+        768
+      ],
+      "width": 1024,
+      "dialogs": 0
+    },
+    {
+      "label": "1024-operations-archive",
+      "heading": "财务工作台",
+      "viewport": [
+        1024,
+        768
+      ],
+      "width": 1024,
+      "dialogs": 0
+    },
+    {
+      "label": "1280-dashboard",
+      "heading": "总览",
+      "viewport": [
+        1280,
+        800
+      ],
+      "width": 1280,
+      "dialogs": 0
+    },
+    {
+      "label": "1280-datasets",
+      "heading": "数据集",
+      "viewport": [
+        1280,
+        800
+      ],
+      "width": 1280,
+      "dialogs": 0
+    },
+    {
+      "label": "1280-reconciliation",
+      "heading": "对账任务",
+      "viewport": [
+        1280,
+        800
+      ],
+      "width": 1280,
+      "dialogs": 0
+    },
+    {
+      "label": "1280-discrepancies",
+      "heading": "差异审查",
+      "viewport": [
+        1280,
+        800
+      ],
+      "width": 1280,
+      "dialogs": 0
+    },
+    {
+      "label": "1280-vouchers",
+      "heading": "记账凭证",
+      "viewport": [
+        1280,
+        800
+      ],
+      "width": 1280,
+      "dialogs": 0
+    },
+    {
+      "label": "1280-ledger",
+      "heading": "账簿与科目",
+      "viewport": [
+        1280,
+        800
+      ],
+      "width": 1280,
+      "dialogs": 0
+    },
+    {
+      "label": "1280-reports",
+      "heading": "财务报表",
+      "viewport": [
+        1280,
+        800
+      ],
+      "width": 1280,
+      "dialogs": 0
+    },
+    {
+      "label": "1280-tax",
+      "heading": "税费测算",
+      "viewport": [
+        1280,
+        800
+      ],
+      "width": 1280,
+      "dialogs": 0
+    },
+    {
+      "label": "1280-assets",
+      "heading": "固定资产",
+      "viewport": [
+        1280,
+        800
+      ],
+      "width": 1280,
+      "dialogs": 0
+    },
+    {
+      "label": "1280-invoices",
+      "heading": "发票台账",
+      "viewport": [
+        1280,
+        800
+      ],
+      "width": 1280,
+      "dialogs": 0
+    },
+    {
+      "label": "1280-data",
+      "heading": "数据管理",
+      "viewport": [
+        1280,
+        800
+      ],
+      "width": 1280,
+      "dialogs": 0
+    },
+    {
+      "label": "1280-start",
+      "heading": "开始使用",
+      "viewport": [
+        1280,
+        800
+      ],
+      "width": 1280,
+      "dialogs": 0
+    },
+    {
+      "label": "1280-about",
+      "heading": "关于 Taxfold",
+      "viewport": [
+        1280,
+        800
+      ],
+      "width": 1280,
+      "dialogs": 0
+    },
+    {
+      "label": "1280-operations-bank",
+      "heading": "财务工作台",
+      "viewport": [
+        1280,
+        800
+      ],
+      "width": 1280,
+      "dialogs": 0
+    },
+    {
+      "label": "1280-operations-parties",
+      "heading": "财务工作台",
+      "viewport": [
+        1280,
+        800
+      ],
+      "width": 1280,
+      "dialogs": 0
+    },
+    {
+      "label": "1280-operations-documents",
+      "heading": "财务工作台",
+      "viewport": [
+        1280,
+        800
+      ],
+      "width": 1280,
+      "dialogs": 0
+    },
+    {
+      "label": "1280-operations-templates",
+      "heading": "财务工作台",
+      "viewport": [
+        1280,
+        800
+      ],
+      "width": 1280,
+      "dialogs": 0
+    },
+    {
+      "label": "1280-operations-analysis",
+      "heading": "财务工作台",
+      "viewport": [
+        1280,
+        800
+      ],
+      "width": 1280,
+      "dialogs": 0
+    },
+    {
+      "label": "1280-operations-archive",
+      "heading": "财务工作台",
+      "viewport": [
+        1280,
+        800
+      ],
+      "width": 1280,
+      "dialogs": 0
+    },
+    {
+      "label": "1440-dashboard",
+      "heading": "总览",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 0
+    },
+    {
+      "label": "1440-datasets",
+      "heading": "数据集",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 0
+    },
+    {
+      "label": "1440-reconciliation",
+      "heading": "对账任务",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 0
+    },
+    {
+      "label": "1440-discrepancies",
+      "heading": "差异审查",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 0
+    },
+    {
+      "label": "1440-vouchers",
+      "heading": "记账凭证",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 0
+    },
+    {
+      "label": "1440-ledger",
+      "heading": "账簿与科目",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 0
+    },
+    {
+      "label": "1440-reports",
+      "heading": "财务报表",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 0
+    },
+    {
+      "label": "1440-tax",
+      "heading": "税费测算",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 0
+    },
+    {
+      "label": "1440-assets",
+      "heading": "固定资产",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 0
+    },
+    {
+      "label": "1440-invoices",
+      "heading": "发票台账",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 0
+    },
+    {
+      "label": "1440-data",
+      "heading": "数据管理",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 0
+    },
+    {
+      "label": "1440-start",
+      "heading": "开始使用",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 0
+    },
+    {
+      "label": "1440-about",
+      "heading": "关于 Taxfold",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 0
+    },
+    {
+      "label": "1440-operations-bank",
+      "heading": "财务工作台",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 0
+    },
+    {
+      "label": "1440-operations-parties",
+      "heading": "财务工作台",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 0
+    },
+    {
+      "label": "1440-operations-documents",
+      "heading": "财务工作台",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 0
+    },
+    {
+      "label": "1440-operations-templates",
+      "heading": "财务工作台",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 0
+    },
+    {
+      "label": "1440-operations-analysis",
+      "heading": "财务工作台",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 0
+    },
+    {
+      "label": "1440-operations-archive",
+      "heading": "财务工作台",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 0
+    },
+    {
+      "label": "release-dashboard",
+      "heading": "总览",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 0
+    },
+    {
+      "label": "release-ledger",
+      "heading": "账簿与科目",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 0
+    },
+    {
+      "label": "release-reports",
+      "heading": "财务报表",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 0
+    },
+    {
+      "label": "month-end-review",
+      "heading": "财务报表",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 0
+    },
+    {
+      "label": "scenario-presets",
+      "heading": "对账任务",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 0
+    },
+    {
+      "label": "report-trace",
+      "heading": "财务报表",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 1
+    },
+    {
+      "label": "source-dialog",
+      "heading": "财务报表",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 1
+    },
+    {
+      "label": "operations-fee-preview",
+      "heading": "财务工作台",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 1
+    },
+    {
+      "label": "operations-bank-completed",
+      "heading": "财务工作台",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 0
+    },
+    {
+      "label": "operations-document-review",
+      "heading": "财务工作台",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 1
+    },
+    {
+      "label": "operations-pdf-viewer",
+      "heading": "财务工作台",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 1
+    },
+    {
+      "label": "operations-import-preflight",
+      "heading": "数据集",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 1
+    },
+    {
+      "label": "operations-disposal-preview",
+      "heading": "固定资产",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 1
+    },
+    {
+      "label": "dark-English",
+      "heading": "Overview",
+      "viewport": [
+        1440,
+        1000
+      ],
+      "width": 1440,
+      "dialogs": 0
+    }
+  ]
+}
