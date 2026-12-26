@@ -1,0 +1,69 @@
+{
+  "version": "1.2.4-beta",
+  "url": "https://github.com/liutinglong0215/taxfold/releases/tag/v1.2.4-beta",
+  "release_id": 498534841,
+  "commit": "a94677df7daaa764944e8f0453f1e30362796e90",
+  "published": true,
+  "prerelease": true,
+  "latest_stable": "v1.1.0",
+  "assets": [
+    {
+      "name": "beta.yml",
+      "url": "https://github.com/liutinglong0215/taxfold/releases/download/v1.2.4-beta/beta.yml",
+      "size": 358,
+      "sha256": "ac365708f1c44639716b030e8a76e01f3f2e6e9ca7e265243a44e1d1ee197866",
+      "id": 947043503
+    },
+    {
+      "name": "Taxfold-Setup-1.2.4-beta.exe",
+      "url": "https://github.com/liutinglong0215/taxfold/releases/download/v1.2.4-beta/Taxfold-Setup-1.2.4-beta.exe",
+      "size": 214372626,
+      "sha256": "171c73fd239651829b087c71353a6489c5f5fbc692dfd198a20c820692851ff2",
+      "id": 947043700
+    },
+    {
+      "name": "Taxfold-Setup-1.2.4-beta.exe.blockmap",
+      "url": "https://github.com/liutinglong0215/taxfold/releases/download/v1.2.4-beta/Taxfold-Setup-1.2.4-beta.exe.blockmap",
+      "size": 223087,
+      "sha256": "430044a6a06858e7b040ac72e9443da504747c01ca8886a6a0a992d68e66da5c",
+      "id": 947060122
+    },
+    {
+      "name": "Taxfold-Setup-1.2.4-beta.exe.sha256",
+      "url": "https://github.com/liutinglong0215/taxfold/releases/download/v1.2.4-beta/Taxfold-Setup-1.2.4-beta.exe.sha256",
+      "size": 95,
+      "sha256": "1225e5c4f07942cb1ce413f8b30ac95abe54feaacbc56af6da147a70c2f89a98",
+      "id": 947060365
+    }
+  ],
+  "github_full_asset_digests_verified": true,
+  "public_download_hashes_verified": false,
+  "download_checks": [
+    {
+      "name": "beta.yml",
+      "bytes": 358,
+      "sha256": "ac365708f1c44639716b030e8a76e01f3f2e6e9ca7e265243a44e1d1ee197866",
+      "download_verified": true
+    },
+    {
+      "name": "Taxfold-Setup-1.2.4-beta.exe",
+      "bytes": 214372626,
+      "sha256": "171c73fd239651829b087c71353a6489c5f5fbc692dfd198a20c820692851ff2",
+      "github_full_asset_digest_verified": true,
+      "complete_redownload_verified": false
+    },
+    {
+      "name": "Taxfold-Setup-1.2.4-beta.exe.blockmap",
+      "bytes": 223087,
+      "sha256": "430044a6a06858e7b040ac72e9443da504747c01ca8886a6a0a992d68e66da5c",
+      "download_verified": true
+    },
+    {
+      "name": "Taxfold-Setup-1.2.4-beta.exe.sha256",
+      "bytes": 95,
+      "sha256": "1225e5c4f07942cb1ce413f8b30ac95abe54feaacbc56af6da147a70c2f89a98",
+      "download_verified": true
+    }
+  ],
+  "limitations": "GitHub full-asset SHA256 and size match the accepted installer. All three small public assets were downloaded and verified. The complete installer was not re-downloaded; no online installation or restart was performed."
+}
