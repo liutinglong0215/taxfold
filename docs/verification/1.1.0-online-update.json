@@ -1,0 +1,43 @@
+{
+  "passed": 4,
+  "checks": [
+    {
+      "current": "1.0.0",
+      "beta": false,
+      "latest": "1.1.0",
+      "installer": "https://github.com/liutinglong0215/taxfold/releases/download/v1.1.0/Taxfold-Setup-1.1.0.exe"
+    },
+    {
+      "current": "1.0.0",
+      "beta": true,
+      "latest": "1.1.0",
+      "installer": "https://github.com/liutinglong0215/taxfold/releases/download/v1.1.0/Taxfold-Setup-1.1.0.exe"
+    },
+    {
+      "current": "1.1.0-beta.1",
+      "beta": false,
+      "latest": "1.1.0",
+      "installer": "https://github.com/liutinglong0215/taxfold/releases/download/v1.1.0/Taxfold-Setup-1.1.0.exe"
+    },
+    {
+      "current": "1.1.0-beta.1",
+      "beta": true,
+      "latest": "1.1.0",
+      "installer": "https://github.com/liutinglong0215/taxfold/releases/download/v1.1.0/Taxfold-Setup-1.1.0.exe"
+    }
+  ],
+  "requested": [
+    "https://github.com/liutinglong0215/taxfold/releases.atom",
+    "https://github.com/liutinglong0215/taxfold/releases/latest",
+    "https://github.com/liutinglong0215/taxfold/releases/download/v1.1.0/latest.yml",
+    "https://github.com/liutinglong0215/taxfold/releases.atom",
+    "https://github.com/liutinglong0215/taxfold/releases/download/v1.1.0/latest.yml",
+    "https://github.com/liutinglong0215/taxfold/releases/download/v1.1.0/latest.yml",
+    "https://github.com/liutinglong0215/taxfold/releases.atom",
+    "https://github.com/liutinglong0215/taxfold/releases/latest",
+    "https://github.com/liutinglong0215/taxfold/releases/download/v1.1.0/latest.yml",
+    "https://github.com/liutinglong0215/taxfold/releases.atom",
+    "https://github.com/liutinglong0215/taxfold/releases/download/v1.1.0/latest.yml"
+  ],
+  "limits": "Checks release discovery and metadata, without installing or restarting the user application."
+}

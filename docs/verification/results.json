@@ -64,5 +64,10 @@
     "not external accounting or tax certification",
     "NSIS interactive installation and full on-device upgrade not manually completed",
     "unsigned installer"
-  ]
+  ],
+  "online_update": {
+    "passed": 4,
+    "report": "1.1.0-online-update.json"
+  },
+  "publication": "../releases/1.1.0-publication.json"
 }

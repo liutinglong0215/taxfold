@@ -55,3 +55,7 @@ node apps/desktop/scripts/acceptance-ui.cjs --app <win-unpacked/Taxfold.exe路�
 本轮未进行实际企业长期账务复算或外部税务认证。未完成 NSIS 安装器全部交互及真实机器完整升级的手工验收；已验证真实解包应用启动、更新调用控制、包内一致性和更新清单。生产构建保留超过 500 kB 的单包体积提示，后端依赖存在弃用提示，未造成测试失败。
 
 `workflow-tests.xml`、`packaged-workflow.json` 和 `local-preview.json` 等为本轮之前的历史开发验证；最终交付请以 `1.1.0-*` 报告为准。[机器可读汇总](results.json)。
+
+## 线上发布复核
+
+[正式发布回执](../releases/1.1.0-publication.json)记录标签、提交和附件摘要。公开安装包完整下载后 SHA256 与本地验收制品一致，其余附件亦已下载校验。原 1.0.0 和 1.1.0-beta.1 在开启/关闭 Beta 两种偏好下，四种更新发现检查均指向 1.1.0，见[线上更新结果](1.1.0-online-update.json)。原 Beta Release 与标签已由正式版替代，当前保留 1.0.0 和 1.1.0，提交历史未改写。

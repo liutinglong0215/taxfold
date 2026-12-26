@@ -1,0 +1,41 @@
+{
+  "version": "1.1.0",
+  "url": "https://github.com/liutinglong0215/taxfold/releases/tag/v1.1.0",
+  "commit": "f275b71a65021979ac357d562172846fe50a5991",
+  "release_id": 498071566,
+  "published": true,
+  "prerelease": false,
+  "latest": "v1.1.0",
+  "retained_versions": [
+    "1.0.0",
+    "1.1.0"
+  ],
+  "public_download_hashes_verified": true,
+  "assets": [
+    {
+      "name": "beta.yml",
+      "url": "https://github.com/liutinglong0215/taxfold/releases/download/v1.1.0/beta.yml",
+      "sha256": "sha256:cce37c6133b2a83883762cc9cc127ba920d6e78493c8702d22dbdb83b96fe081"
+    },
+    {
+      "name": "latest.yml",
+      "url": "https://github.com/liutinglong0215/taxfold/releases/download/v1.1.0/latest.yml",
+      "sha256": "sha256:cce37c6133b2a83883762cc9cc127ba920d6e78493c8702d22dbdb83b96fe081"
+    },
+    {
+      "name": "Taxfold-Setup-1.1.0.exe",
+      "url": "https://github.com/liutinglong0215/taxfold/releases/download/v1.1.0/Taxfold-Setup-1.1.0.exe",
+      "sha256": "sha256:c0c5e36fa23fde58e366021790d0959d0dead1dba4a10262f52411b89c8a69c2"
+    },
+    {
+      "name": "Taxfold-Setup-1.1.0.exe.blockmap",
+      "url": "https://github.com/liutinglong0215/taxfold/releases/download/v1.1.0/Taxfold-Setup-1.1.0.exe.blockmap",
+      "sha256": "sha256:7c7943b6d03d8dab0ea301f740b644f17d388d535a1e3855e648b922ec672f7b"
+    },
+    {
+      "name": "Taxfold-Setup-1.1.0.exe.sha256",
+      "url": "https://github.com/liutinglong0215/taxfold/releases/download/v1.1.0/Taxfold-Setup-1.1.0.exe.sha256",
+      "sha256": "sha256:8b06836920eab6f05957069937d8b4c18ffefab096fd7530e9e09d36b68b0406"
+    }
+  ]
+}
